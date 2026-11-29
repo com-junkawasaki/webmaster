@@ -1,3 +1,5 @@
+import type { Locale } from '../i18n/locales';
+
 const achievementsData = [
   {
     period: "2025",
@@ -7,9 +9,23 @@ const achievementsData = [
   },
 ];
 
-export default function Achievements() {
+const translations = {
+  es: {
+    heading: "Logros",
+    title: "DEF CON 33 · Car Hacking Village CTF — segundo puesto mundial (equipo de una persona)",
+    description: "Las Vegas — ciberseguridad de vehículos (Capture The Flag)",
+  },
+  'zh-hans': {
+    heading: "成就",
+    title: "DEF CON 33 · Car Hacking Village CTF — 全球第二名（单人参赛）",
+    description: "拉斯维加斯 — 汽车网络安全夺旗赛",
+  },
+};
+
+export default function Achievements({ locale }: { locale: Locale }) {
+  const copy = locale === 'es' || locale === 'zh-hans' ? translations[locale] : undefined;
   return (
-    <section style={{ marginTop: '2.5em' }}>
+    <section lang={locale === "ja" ? "en" : undefined} style={{ marginTop: '2.5em' }}>
       <h2
         style={{
           fontSize: '1.5em',
@@ -22,7 +38,7 @@ export default function Achievements() {
         }}
         className="md-ach-heading"
       >
-        Achievements
+        {copy?.heading ?? "Achievements"}
       </h2>
 
       <ul style={{ listStyle: 'none', paddingLeft: 0, margin: 0 }}>
@@ -48,7 +64,7 @@ export default function Achievements() {
                   rel="noopener noreferrer"
                   style={{ color: 'inherit', textDecoration: 'underline', textDecorationStyle: 'dotted' }}
                 >
-                  {item.title}
+                  {copy?.title ?? item.title}
                 </a>
               ) : (
                 item.title
@@ -63,7 +79,7 @@ export default function Achievements() {
               }}
               className="md-ach-meta"
             >
-              {item.period} &mdash; {item.description}
+              {item.period} &mdash; {copy?.description ?? item.description}
             </span>
           </li>
         ))}

@@ -1,29 +1,31 @@
-export const languages = {
-  en: 'English',
-  ja: '日本語',
+import type { Locale } from './locales';
+
+const en = {
+  'nav.writing': 'Sections',
+  'research.title': 'Research',
+  'research.description': 'Research questions, study designs, and progress.',
+  'research.navigation': 'Research pages',
+  'site.title': 'Jun Kawasaki',
+  'site.tagline': 'Good Vibes For Children.',
+  'nav.back': 'Jun Kawasaki.',
+  'posts.latest': 'Latest',
+  'posts.all': 'Posts',
+  'notes.title': 'Learning Notes',
+  'notes.description': 'A working notebook for comparisons, experiments, and diagrams worth revisiting.',
+  'notes.navigation': 'Learning note navigation',
+  'footer.rights': 'All rights reserved by Jun Kawasaki. @CC BY-NC-SA',
+  'nav.languages': 'Languages',
+  'theme.dark': 'dark',
+  'theme.light': 'light',
+  'theme.toDark': 'Switch to dark theme',
+  'theme.toLight': 'Switch to light theme',
+  'posts.cover': 'Cover image for {$title}',
 } as const;
 
-export type Locale = keyof typeof languages;
-
-export const defaultLocale: Locale = 'en';
+export type MessageKey = keyof typeof en;
 
 export const ui = {
-  en: {
-    'nav.writing': 'Sections',
-    'research.title': 'Research',
-    'research.description': 'Research questions, study designs, and progress.',
-    'research.navigation': 'Research pages',
-    'site.title': 'Jun Kawasaki',
-    'site.tagline': 'Good Vibes For Children.',
-    'nav.back': 'Jun Kawasaki.',
-    'posts.latest': 'Latest',
-    'posts.all': 'Posts',
-    'notes.title': 'Learning Notes',
-    'notes.description': 'A working notebook for comparisons, experiments, and diagrams worth revisiting.',
-    'notes.navigation': 'Learning note navigation',
-    'footer.rights': 'All rights reserved by Jun Kawasaki. @CC BY-NC-SA',
-    'lang.switch': '日本語',
-  },
+  en,
   ja: {
     'nav.writing': 'サイトのセクション',
     'research.title': '研究',
@@ -37,10 +39,58 @@ export const ui = {
     'notes.title': '学習ノート',
     'notes.description': '調べたこと、試したこと、あとで見返したい図や比較を残すノート。',
     'notes.navigation': '学習ノートの案内',
-    'footer.rights': 'All rights reserved by Jun Kawasaki. @CC BY-NC-SA',
-    'lang.switch': 'English',
+    'footer.rights': '著作権者 河崎純真。@CC BY-NC-SA',
+    'nav.languages': '言語',
+    'theme.dark': 'ダーク',
+    'theme.light': 'ライト',
+    'theme.toDark': 'ダークテーマに切り替える',
+    'theme.toLight': 'ライトテーマに切り替える',
+    'posts.cover': '「{$title}」のカバー画像',
   },
-} as const;
+  es: {
+    'nav.writing': 'Secciones',
+    'research.title': 'Investigación',
+    'research.description': 'Preguntas de investigación, diseños de estudios y avances.',
+    'research.navigation': 'Páginas de investigación',
+    'site.title': 'Jun Kawasaki',
+    'site.tagline': 'Buena energía para la infancia.',
+    'nav.back': 'Jun Kawasaki.',
+    'posts.latest': 'Lo más reciente',
+    'posts.all': 'Artículos',
+    'notes.title': 'Cuaderno de aprendizaje',
+    'notes.description': 'Comparaciones, experimentos y diagramas que vale la pena volver a consultar.',
+    'notes.navigation': 'Páginas del cuaderno',
+    'footer.rights': 'Todos los derechos reservados por Jun Kawasaki. @CC BY-NC-SA',
+    'nav.languages': 'Idiomas',
+    'theme.dark': 'oscuro',
+    'theme.light': 'claro',
+    'theme.toDark': 'Cambiar al tema oscuro',
+    'theme.toLight': 'Cambiar al tema claro',
+    'posts.cover': 'Imagen de portada de {$title}',
+  },
+  'zh-hans': {
+    'nav.writing': '网站栏目',
+    'research.title': '研究',
+    'research.description': '研究问题、研究设计与进展。',
+    'research.navigation': '研究页面',
+    'site.title': '河崎纯真',
+    'site.tagline': '把美好与善意带给孩子们。',
+    'nav.back': '河崎纯真',
+    'posts.latest': '最新文章',
+    'posts.all': '文章',
+    'notes.title': '学习笔记',
+    'notes.description': '记录值得回顾的比较、实验和图表。',
+    'notes.navigation': '笔记页面',
+    'footer.rights': '河崎纯真保留所有权利。@CC BY-NC-SA',
+    'nav.languages': '语言',
+    'theme.dark': '深色',
+    'theme.light': '浅色',
+    'theme.toDark': '切换到深色主题',
+    'theme.toLight': '切换到浅色主题',
+    'posts.cover': '《{$title}》的封面图',
+  },
+} satisfies Record<Locale, Record<MessageKey, string>>;
+
 
 export const writingSections = ['research', 'notes'] as const;
 export type WritingSection = (typeof writingSections)[number];

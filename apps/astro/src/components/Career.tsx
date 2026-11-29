@@ -1,3 +1,5 @@
+import type { Locale } from '../i18n/locales';
+
 const careerData = [
   {
     period: "2024 - Present",
@@ -16,9 +18,55 @@ const careerData = [
   }
 ];
 
-export default function Career() {
+const translations = {
+  es: {
+    heading: "Trayectoria",
+    entries: [
+      {
+        period: "2024 – actualidad",
+        company: "Universidad de Niigata, Escuela de Posgrado de Ciencias Médicas y Odontológicas, Departamento de Regulación Biofuncional y Patología Cerebral de Sistemas",
+        description: "Doctorado en Medicina",
+      },
+      {
+        period: "2017–2022",
+        company: "Kioto · Escuela Tendai, Enryaku-ji en el monte Hiei, Mana y Daishu-ji",
+        description: "Estudioso del budismo",
+      },
+      {
+        period: "2010–2014",
+        company: "Universidad de Keiō",
+        description: "Facultad de Letras, Departamento de Filosofía, Filosofía de la Ciencia",
+      },
+    ],
+  },
+  'zh-hans': {
+    heading: "经历",
+    entries: [
+      {
+        period: "2024 年至今",
+        company: "新潟大学医齿学综合研究科 · 生物功能调控与系统脑病理学",
+        description: "医学博士课程",
+      },
+      {
+        period: "2017–2022 年",
+        company: "京都 · 天台宗、比叡山延历寺、Mana、大寿寺",
+        description: "佛教学者",
+      },
+      {
+        period: "2010–2014 年",
+        company: "庆应义塾大学",
+        description: "文学部哲学系 · 科学哲学",
+      },
+    ],
+  },
+};
+
+export default function Career({ locale }: { locale: Locale }) {
+  const copy = locale === 'es' || locale === 'zh-hans'
+    ? translations[locale]
+    : { heading: "Career", entries: careerData };
   return (
-    <section>
+    <section lang={locale === "ja" ? "en" : undefined}>
       <h2
         style={{
           fontSize: '1.5em',
@@ -31,11 +79,11 @@ export default function Career() {
         }}
         className="md-career-heading"
       >
-        Career
+        {copy.heading}
       </h2>
 
       <ul style={{ listStyle: 'none', paddingLeft: 0, margin: 0 }}>
-        {careerData.map((item, index) => (
+        {copy.entries.map((item, index) => (
           <li
             key={index}
             style={{

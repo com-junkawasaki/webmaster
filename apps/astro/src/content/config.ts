@@ -1,17 +1,43 @@
 import { defineCollection, z } from 'astro:content';
+import { defaultContentLocales, locales, type Locale } from '../i18n/locales';
 
-const localizedString = z.union([
-  z.string(),
-  z.object({ en: z.string(), ja: z.string() }),
-]);
-
-const bilingualString = z.object({ en: z.string(), ja: z.string() });
-const writingSchema = z.object({
-  title: bilingualString,
-  excerpt: bilingualString,
-  topic: bilingualString,
-  date: z.string().date(),
+const localizedObject = z.object({
+  en: z.string(),
+  ja: z.string(),
+  es: z.string().optional(),
+  'zh-hans': z.string().optional(),
 });
+const localizedString = z.union([z.string(), localizedObject]);
+const contentLocales = z.array(z.enum(locales)).min(1).refine(
+  (available) => new Set(available).size === available.length,
+  'Content locales must be unique',
+).optional();
+
+type LocalizedText = z.infer<typeof localizedString>;
+
+function checkTranslations(
+  data: { locales?: Locale[]; title: LocalizedText; excerpt: LocalizedText; topic?: LocalizedText },
+  context: z.RefinementCtx,
+) {
+  const fields = { title: data.title, excerpt: data.excerpt, topic: data.topic };
+  for (const locale of data.locales ?? defaultContentLocales) {
+    if (defaultContentLocales.includes(locale)) continue;
+    for (const [key, text] of Object.entries(fields)) {
+      if (text === undefined) continue;
+      if (typeof text === 'string' || !text[locale]?.trim()) {
+        context.addIssue({ code: 'custom', path: [key, locale], message: `Missing ${locale} translation` });
+      }
+    }
+  }
+}
+
+const writingSchema = z.object({
+  title: localizedObject,
+  excerpt: localizedObject,
+  topic: localizedObject,
+  date: z.string().date(),
+  locales: contentLocales,
+}).superRefine(checkTranslations);
 
 const postsCollection = defineCollection({
   type: 'content',
@@ -27,11 +53,8 @@ const postsCollection = defineCollection({
     ogImage: z.object({
       url: z.string(),
     }),
-    // Which locales to publish this post in. Defaults to both ['en', 'ja'].
-    // Use e.g. ['en'] to publish English-only: the <Ja> source stays in the
-    // repo, but no /ja/ route or /ja/ listing entry is generated for it.
-    locales: z.array(z.enum(['en', 'ja'])).optional(),
-  }),
+    locales: contentLocales,
+  }).superRefine(checkTranslations),
 });
 
 export const collections = {

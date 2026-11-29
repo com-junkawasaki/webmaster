@@ -3,14 +3,15 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
+import { defaultLocale, locales } from './src/i18n/locales.ts';
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://junkawasaki.com',
   output: 'static',
   i18n: {
-    defaultLocale: 'en',
-    locales: ['en', 'ja'],
+    defaultLocale,
+    locales,
     routing: {
       prefixDefaultLocale: true,
       redirectToDefaultLocale: false,

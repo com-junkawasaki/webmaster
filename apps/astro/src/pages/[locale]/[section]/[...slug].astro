@@ -1,13 +1,14 @@
 ---
 import { getCollection } from "astro:content";
 import WritingLayout from "../../../layouts/WritingLayout.astro";
-import { languages, writingSections, type Locale } from "../../../i18n/ui";
+import { writingSections } from "../../../i18n/ui";
+import { getContentLocales, getLocalizedText } from "../../../i18n/utils";
 
 export async function getStaticPaths() {
   const pathsBySection = await Promise.all(writingSections.map(async (section) => {
     const entries = await getCollection(section);
-    return (Object.keys(languages) as Locale[]).flatMap((locale) =>
-      entries.map((entry) => ({
+    return entries.flatMap((entry) =>
+      getContentLocales(entry.data).map((locale) => ({
         params: { locale, section, slug: entry.slug },
         props: { entry, locale, section },
       }))
@@ -18,11 +19,13 @@ export async function getStaticPaths() {
 
 const { entry, locale, section } = Astro.props;
 const { Content } = await entry.render();
+const { title, excerpt, topic, date } = entry.data;
+const articleTitle = getLocalizedText(title, locale);
 ---
 
-<WritingLayout title={entry.data.title[locale]} description={entry.data.excerpt[locale]} {section} detail>
-  <article aria-label={entry.data.title[locale]}>
-    <p class="text-sm"><time datetime={entry.data.date}>{entry.data.date}</time> · {entry.data.topic[locale]}</p>
+<WritingLayout title={articleTitle} description={getLocalizedText(excerpt, locale)} {section} detail available={getContentLocales(entry.data)}>
+  <article aria-label={articleTitle}>
+    <p class="text-sm"><time datetime={date}>{date}</time> · {getLocalizedText(topic, locale)}</p>
     <Content />
   </article>
 </WritingLayout>

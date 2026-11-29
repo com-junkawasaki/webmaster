@@ -17,6 +17,7 @@
     "astro": "^5.13.11",
     "date-fns": "^4.1.0",
     "katex": "^0.16.22",
+    "messageformat": "4.1.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-katex": "^3.1.0",

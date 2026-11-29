@@ -1,11 +1,11 @@
 # webmaster
 
-Monorepo for **[junkawasaki.com](https://junkawasaki.com)** — a bilingual (ja/en)
-blog built with Astro and deployed to GitHub Pages.
+Monorepo for **[junkawasaki.com](https://junkawasaki.com)** — a multilingual
+site built with Astro and deployed to GitHub Pages.
 
 - **Monorepo**: pnpm workspace (`apps/astro`)
 - **Framework**: Astro 5 + MDX + React + Tailwind CSS
-- **i18n**: bilingual single-source MDX via `<Ja>` / `<En>` tags
+- **i18n**: Unicode MessageFormat 2 UI messages and single-source MDX
 - **Deploy**: build locally and publish static output to the `gh-pages` branch → https://junkawasaki.com
 
 ## Quick start
@@ -23,31 +23,33 @@ apps/astro/
 ├── src/
 │   ├── content/
 │   │   ├── config.ts        # content collection schema
-│   │   └── posts/           # blog posts (bilingual MDX)
+│   │   └── posts/           # blog posts (localized MDX)
 │   ├── components/
-│   │   └── i18n/            # <Ja> / <En> language tags
-│   ├── i18n/                # UI string dictionary (ui.ts, utils.ts)
+│   │   └── i18n/            # language selection and localized MDX
+│   ├── i18n/                # locale registry and MF2 UI messages
 │   ├── layouts/
 │   ├── pages/
 │   │   ├── index.astro      # root redirect → /en/
-│   │   └── [locale]/        # /en/ and /ja/ routes
+│   │   └── [locale]/        # locale routes
 │   └── styles/
 └── astro.config.mjs
 ```
 
 ## i18n
 
-Each post is a **single MDX file** containing both languages. Language-specific
-prose is wrapped in `<Ja>` / `<En>` components; shared content (code blocks,
-equations, images) stays unwrapped and appears in both. At build time Astro
-generates two routes per post:
+Astro builds English, Japanese, Spanish, and Simplified Chinese pages at
+`/en/`, `/ja/`, `/es/`, and `/zh-hans/`. The locale registry is
+`apps/astro/src/i18n/locales.ts`. UI strings in `ui.ts` use
+[Unicode MessageFormat 2](https://messageformat.unicode.org/) and are formatted
+at build time. The HTML uses the BCP 47 tag `zh-Hans` for Simplified Chinese.
 
-- `/en/posts/{slug}` — renders `<En>` blocks + shared content
-- `/ja/posts/{slug}` — renders `<Ja>` blocks + shared content
-
-Default locale is `en`; both locales are explicit in the URL
-(`prefixDefaultLocale: true`). See [`AGENTS.md`](AGENTS.md) for the full
-authoring contract.
+Each article is one MDX file. Wrap language-specific prose in `<Ja>`, `<En>`,
+or `<Localized lang="es">` / `<Localized lang="zh-hans">`. Leave shared code
+or images outside language blocks. An article defaults to English and Japanese.
+To publish another language, add the translated body, its `title` and `excerpt`
+(and `topic` for Research and Notes), and list the published languages in
+frontmatter, for example `locales: [en, ja, es]`. Translated indexes link to
+the available language when an article has no local edition.
 
 ## Writing a post
 
@@ -103,10 +105,10 @@ Buddhism, and a running thread on **spirit as a physical/informational quantity*
 
 ## Learning notes
 
-Add a bilingual MDX file in `apps/astro/src/content/notes/` with localized
+Add an MDX file in `apps/astro/src/content/notes/` with localized
 `title`, `excerpt`, and `topic`, plus a `YYYY-MM-DD` date. Use a stable,
 language-neutral slug and the same `<Ja>` / `<En>` convention as posts.
-The notes indexes at `/ja/notes/` and `/en/notes/` list the entries by date.
+The notes index under each locale lists entries by date.
 Use a topic for browsing, and add sources or reproduction details when
 they help a reader revisit the comparison or experiment.
 

@@ -1,11 +1,12 @@
 ---
 import { getCollection } from "astro:content";
 import WritingLayout from "../../../layouts/WritingLayout.astro";
-import { languages, writingSections, type Locale } from "../../../i18n/ui";
-import { useTranslations } from "../../../i18n/utils";
+import { locales, languages, languageTag } from "../../../i18n/locales";
+import { writingSections } from "../../../i18n/ui";
+import { getContentLocale, getLocalizedPath, getLocalizedText, useTranslations } from "../../../i18n/utils";
 
 export function getStaticPaths() {
-  return (Object.keys(languages) as Locale[]).flatMap((locale) =>
+  return locales.flatMap((locale) =>
     writingSections.map((section) => ({
       params: { locale, section },
       props: { locale, section },
@@ -25,13 +26,22 @@ const entries = (await getCollection(section)).sort((a, b) =>
 <WritingLayout {title} {description} {section}>
   <p>{description}</p>
   <ul class="entry-list" role="list">
-    {entries.map(({ data, slug }) => (
-      <li>
-        <div class="text-sm"><time datetime={data.date}>{data.date}</time> · {data.topic[locale]}</div>
-        <a class="font-semibold" href={`/${locale}/${section}/${slug}/`}>{data.title[locale]}</a>
-        <div>{data.excerpt[locale]}</div>
-      </li>
-    ))}
+    {entries.map(({ data, slug }) => {
+      const contentLocale = getContentLocale(data, locale);
+      const lang = languageTag(contentLocale);
+      return (
+        <li lang={lang}>
+          <div class="text-sm">
+            <time datetime={data.date}>{data.date}</time> · {getLocalizedText(data.topic, contentLocale)}
+            {contentLocale !== locale && <> · {languages[contentLocale]}</>}
+          </div>
+          <a class="font-semibold" href={getLocalizedPath(`/${section}/${slug}/`, contentLocale)} hreflang={lang}>
+            {getLocalizedText(data.title, contentLocale)}
+          </a>
+          <div>{getLocalizedText(data.excerpt, contentLocale)}</div>
+        </li>
+      );
+    })}
   </ul>
 </WritingLayout>
 

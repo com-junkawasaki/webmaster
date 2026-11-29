@@ -2,16 +2,13 @@
 import BlogLayout from "../../../layouts/BlogLayout.astro";
 import "../../../styles/markdown.css";
 import { getCollection } from "astro:content";
-import type { Locale } from "../../../i18n/ui";
-import { getPostTitle, getPostExcerpt, getSwitchLocalePath, useTranslations } from "../../../i18n/utils";
+import LanguageNavigation from "../../../components/i18n/LanguageNavigation.astro";
+import { formatPostDate, getContentLocales, getPostTitle, getPostExcerpt, useTranslations } from "../../../i18n/utils";
 
 export async function getStaticPaths() {
   const posts = await getCollection("posts");
-  const allLocales: Locale[] = ['en', 'ja'];
-  return allLocales.flatMap((locale) =>
-    posts
-      .filter((post) => (post.data.locales ?? allLocales).includes(locale))
-      .map((post) => ({
+  return posts.flatMap((post) =>
+    getContentLocales(post.data).map((locale) => ({
         params: { locale, slug: post.slug },
         props: { post, locale },
       }))
@@ -24,26 +21,18 @@ const { Content } = await post.render();
 const postTitle = getPostTitle(post.data, locale);
 const title = `${postTitle} | Jun Kawasaki`;
 
-const formattedDate = new Date(post.data.date).toLocaleDateString(
-  locale === 'ja' ? 'ja-JP' : 'en-US',
-  { year: 'numeric', month: 'long', day: 'numeric' }
-);
-
-const switchPath = getSwitchLocalePath(Astro.url);
+const formattedDate = formatPostDate(post.data.date, locale, 'long');
 const t = useTranslations(locale);
-
-// Only offer the language switch when the post is actually published in both
-// locales (a single-locale post has no counterpart route to switch to).
-const isBilingual = (post.data.locales ?? ['en', 'ja']).length > 1;
+const available = getContentLocales(post.data);
 ---
 
-<BlogLayout title={title} description={getPostExcerpt(post.data, locale)} image={post.data.ogImage?.url || post.data.coverImage}>
+<BlogLayout title={title} description={getPostExcerpt(post.data, locale)} image={post.data.ogImage?.url || post.data.coverImage} {available}>
   <main class="md-body">
     <div class="md-nav-row">
       <p class="md-back-link">
-        <a href={`/${locale}/`}>&larr; Jun Kawasaki.</a>
+        <a href={`/${locale}/`}>&larr; {t('nav.back')}</a>
       </p>
-      {isBilingual && <a href={switchPath} class="md-lang-switch">{t('lang.switch')}</a>}
+      <LanguageNavigation {available} />
     </div>
 
     <hr />
@@ -57,7 +46,7 @@ const isBilingual = (post.data.locales ?? ['en', 'ja']).length > 1;
 
       <img
         src={post.data.coverImage}
-        alt={`Cover Image for ${postTitle}`}
+        alt={t('posts.cover', { title: postTitle })}
         class="md-article-image"
       />
 
@@ -75,22 +64,8 @@ const isBilingual = (post.data.locales ?? ['en', 'ja']).length > 1;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-  }
-
-  .md-lang-switch {
-    color: #0969da;
-    text-decoration: none;
-    font-size: 0.875em;
-    font-family: 'Poppins', 'Noto Sans JP', ui-sans-serif, system-ui, sans-serif;
-    font-weight: 600;
-  }
-
-  .md-lang-switch:hover {
-    text-decoration: underline;
-  }
-
-  :global(body[data-mode="dark"]) .md-lang-switch {
-    color: #58a6ff;
+    flex-wrap: wrap;
+    gap: .2rem 1rem;
   }
 
   .md-back-link {

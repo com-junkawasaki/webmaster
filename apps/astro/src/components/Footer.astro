@@ -1,9 +1,11 @@
 ---
+import { getLocaleFromUrl, useTranslations } from "../i18n/utils";
+const t = useTranslations(getLocaleFromUrl(Astro.url));
 ---
 
 <footer class="md-footer">
   <hr />
-  <p class="md-footer-text">All rights reserved by Jun Kawasaki. @CC BY-NC-SA</p>
+  <p class="md-footer-text">{t('footer.rights')}</p>
 </footer>
 
 <style>

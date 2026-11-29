@@ -1,0 +1,52 @@
+---
+import { locales, type Locale } from '../../i18n/locales';
+import { getLocaleFromUrl, getLocalizedLinks, useTranslations } from '../../i18n/utils';
+
+interface Props {
+  available?: readonly Locale[];
+}
+
+const { available = locales } = Astro.props;
+const current = getLocaleFromUrl(Astro.url);
+const t = useTranslations(current);
+const links = getLocalizedLinks(Astro.url, available);
+---
+{links.length > 1 && (
+  <nav aria-label={t('nav.languages')} class="language-navigation">
+    <ul>
+      {links.map(({ locale, href, lang, label }) => (
+        <li><a {href} {lang} hreflang={lang} aria-current={locale === current ? 'page' : undefined}>{label}</a></li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<style>
+  .language-navigation ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .1rem .8rem;
+  }
+
+  .language-navigation a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 24px;
+    min-inline-size: 24px;
+    color: #0969da;
+    font-size: .875rem;
+  }
+
+  .language-navigation a[aria-current='page'] {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  :global(body[data-mode='dark']) .language-navigation a:not([aria-current='page']) {
+    color: #58a6ff;
+  }
+</style>

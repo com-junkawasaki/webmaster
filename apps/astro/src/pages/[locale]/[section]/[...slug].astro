@@ -1,0 +1,28 @@
+---
+import { getCollection } from "astro:content";
+import WritingLayout from "../../../layouts/WritingLayout.astro";
+import { languages, writingSections, type Locale } from "../../../i18n/ui";
+
+export async function getStaticPaths() {
+  const pathsBySection = await Promise.all(writingSections.map(async (section) => {
+    const entries = await getCollection(section);
+    return (Object.keys(languages) as Locale[]).flatMap((locale) =>
+      entries.map((entry) => ({
+        params: { locale, section, slug: entry.slug },
+        props: { entry, locale, section },
+      }))
+    );
+  }));
+  return pathsBySection.flat();
+}
+
+const { entry, locale, section } = Astro.props;
+const { Content } = await entry.render();
+---
+
+<WritingLayout title={entry.data.title[locale]} description={entry.data.excerpt[locale]} {section} detail>
+  <article aria-label={entry.data.title[locale]}>
+    <p class="text-sm"><time datetime={entry.data.date}>{entry.data.date}</time> · {entry.data.topic[locale]}</p>
+    <Content />
+  </article>
+</WritingLayout>

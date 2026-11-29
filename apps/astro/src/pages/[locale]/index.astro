@@ -7,7 +7,7 @@ import Career from "../../components/Career.tsx";
 import Achievements from "../../components/Achievements.tsx";
 import HobbyAndLicenses from "../../components/HobbyAndLicenses.astro";
 import { getCollection } from "astro:content";
-import type { Locale } from "../../i18n/ui";
+import { writingSections, type Locale } from "../../i18n/ui";
 import { getPostTitle, getPostExcerpt, useTranslations } from "../../i18n/utils";
 
 export async function getStaticPaths() {
@@ -39,7 +39,11 @@ const title = "Jun Kawasaki";
 <BlogLayout title={title}>
   <main class="md-body">
     <Intro />
-    <p class="text-sm"><a href={`/${locale}/notes/`}>{t('notes.title')}</a></p>
+    <nav aria-label={t('nav.writing')} class="flex flex-wrap gap-x-4 text-sm">
+      {writingSections.map((section) => (
+        <a class="inline-flex min-h-6 items-center" href={`/${locale}/${section}/`}>{t(`${section}.title`)}</a>
+      ))}
+    </nav>
     {heroPost && (
       <HeroPost
         title={getPostTitle(heroPost.data, locale)}

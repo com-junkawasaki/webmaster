@@ -44,6 +44,7 @@ Incを数学的基盤として、境界、観測上の同一性、相互作用�
 
 - [Augmenting English with a Japanese-Inspired Agentive Noun System](../apps/astro/src/content/posts/agent-noun.mdx)
 - [Reading Language as Graph Topology](../apps/astro/src/content/posts/language-as-graph-topology.mdx)
+- [言語と一神教 — 神の唯一性と礼拝の排他性はどう読み分けられるか](https://junkawasaki.com/ja/research/language-and-monotheism/)（研究設計）
 - [Individual の日本語訳は「孤人」である](../apps/astro/src/content/posts/individual-is-kojin.mdx)
 - [Manager の日本語訳は「幹事」が適切である](../apps/astro/src/content/posts/manager-is-kanji.mdx)
 - [No-Compute Computation](../apps/astro/src/content/posts/no-compute-computation.mdx)

@@ -5,6 +5,14 @@ const localizedString = z.union([
   z.object({ en: z.string(), ja: z.string() }),
 ]);
 
+const bilingualString = z.object({ en: z.string(), ja: z.string() });
+const writingSchema = z.object({
+  title: bilingualString,
+  excerpt: bilingualString,
+  topic: bilingualString,
+  date: z.string().date(),
+});
+
 const postsCollection = defineCollection({
   type: 'content',
   schema: z.object({
@@ -28,15 +36,8 @@ const postsCollection = defineCollection({
 
 export const collections = {
   posts: postsCollection,
-  notes: defineCollection({
-    type: 'content',
-    schema: z.object({
-      title: z.object({ en: z.string(), ja: z.string() }),
-      excerpt: z.object({ en: z.string(), ja: z.string() }),
-      topic: z.object({ en: z.string(), ja: z.string() }),
-      date: z.string().date(),
-    }),
-  }),
+  notes: defineCollection({ type: 'content', schema: writingSchema }),
+  research: defineCollection({ type: 'content', schema: writingSchema }),
 };
 
 export default collections;

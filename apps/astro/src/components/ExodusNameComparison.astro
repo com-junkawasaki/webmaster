@@ -1,6 +1,8 @@
 ---
+import type { Locale } from '../i18n/locales';
+
 interface Props {
-  locale: 'ja' | 'en';
+  locale: Locale;
 }
 
 const { locale } = Astro.props;
@@ -19,7 +21,21 @@ const labels = {
     '3:14b The words Moses is to relay',
     '3:15 God’s name and the God of the ancestors',
   ],
-};
+  es: [
+    'Éxodo 3:14–15 en distintas ediciones (extractos)',
+    'Edición y fuente',
+    '3:14a Cómo se nombra Dios',
+    '3:14b Las palabras que transmite Moisés',
+    '3:15 El nombre divino y el Dios de los antepasados',
+  ],
+  'zh-hans': [
+    '《出埃及记》3:14–15 各版本对照（节选）',
+    '版本与出处',
+    '3:14a 神的自称',
+    '3:14b 摩西传述的话',
+    '3:15 神名与祖先的神',
+  ],
+} satisfies Record<Locale, [string, string, string, string, string]>;
 const [caption, ...headings] = labels[locale];
 const captionId = `exodus-name-comparison-${locale}`;
 const newAmericanBible = [
@@ -30,55 +46,100 @@ const newAmericanBible = [
 
 const editions = [
   {
-    title: { ja: 'ヘブライ語（マソラ本文）', en: 'Hebrew (Masoretic Text)' },
+    title: {
+      ja: 'ヘブライ語（マソラ本文）',
+      en: 'Hebrew (Masoretic Text)',
+      es: 'Hebreo (texto masorético)',
+      'zh-hans': '希伯来语（马所拉文本）',
+    },
     url: 'https://www.sefaria.org/Exodus.3?no_applink=1',
     lang: 'he',
     excerpts: ['אהיה אשר אהיה', 'אהיה שלחני אליכם', 'יהוה אלהי אבתיכם'],
   },
   {
-    title: { ja: 'ギリシャ語七十人訳（Rahlfs–Hanhart）', en: 'Greek Septuagint (Rahlfs–Hanhart)' },
+    title: {
+      ja: 'ギリシャ語七十人訳（Rahlfs–Hanhart）',
+      en: 'Greek Septuagint (Rahlfs–Hanhart)',
+      es: 'Septuaginta griega (Rahlfs–Hanhart)',
+      'zh-hans': '希腊语七十士译本（Rahlfs–Hanhart）',
+    },
     url: 'https://www.die-bibel.de/en/bible/LXX/EXO.3',
     lang: 'grc',
     excerpts: ['Ἐγώ εἰμι ὁ ὤν', 'Ὁ ὢν ἀπέσταλκέν με πρὸς ὑμᾶς', 'Κύριος ὁ θεὸς τῶν πατέρων ὑμῶν'],
   },
   {
-    title: { ja: 'クレメンス版ウルガタ', en: 'Clementine Vulgate' },
+    title: {
+      ja: 'クレメンス版ウルガタ',
+      en: 'Clementine Vulgate',
+      es: 'Vulgata Clementina',
+      'zh-hans': '克雷芒版武加大译本',
+    },
     url: 'https://www.biblegateway.com/passage/?search=Exodus+3%3A14-16&version=VULGATE',
     lang: 'la',
     excerpts: ['Ego sum qui sum', 'Qui est, misit me ad vos', 'Dominus Deus patrum vestrorum'],
   },
   {
-    title: { ja: '新ウルガタ', en: 'Nova Vulgata' },
+    title: {
+      ja: '新ウルガタ',
+      en: 'Nova Vulgata',
+      es: 'Nova Vulgata',
+      'zh-hans': '新武加大译本',
+    },
     url: 'https://www.vatican.va/archive/bible/nova_vulgata/documents/nova-vulgata_vt_exodus_lt.html',
     lang: 'la',
     excerpts: ['Ego sum qui sum', 'Qui sum misit me ad vos', 'Dominus, Deus patrum vestrorum'],
   },
   {
-    title: { ja: '欽定訳（KJV、1611年初版）', en: 'King James Version (first published 1611)' },
+    title: {
+      ja: '欽定訳（KJV、1611年初版）',
+      en: 'King James Version (first published 1611)',
+      es: 'King James Version (primera edición, 1611)',
+      'zh-hans': '英王钦定本（KJV，1611年初版）',
+    },
     url: 'https://www.biblegateway.com/passage/?search=Exodus+3%3A14-15&version=KJV',
     lang: 'en',
     excerpts: ['I AM THAT I AM', 'I AM hath sent me unto you', 'The LORD God of your fathers'],
   },
   {
-    title: { ja: 'American Standard Version（1901年）', en: 'American Standard Version (1901)' },
+    title: {
+      ja: 'American Standard Version（1901年）',
+      en: 'American Standard Version (1901)',
+      es: 'American Standard Version (1901)',
+      'zh-hans': '美国标准译本（1901年）',
+    },
     url: 'https://ebible.org/asv/EXO03.htm',
     lang: 'en',
     excerpts: ['I AM THAT I AM', 'I AM hath sent me unto you', 'Jehovah, the God of your fathers'],
   },
   {
-    title: { ja: 'New American Bible（教皇庁アーカイブ、2002年）', en: 'New American Bible (Vatican archive, 2002)' },
+    title: {
+      ja: 'New American Bible（教皇庁アーカイブ、2002年）',
+      en: 'New American Bible (Vatican archive, 2002)',
+      es: 'New American Bible (archivo vaticano, 2002)',
+      'zh-hans': '新美国圣经（梵蒂冈档案，2002年）',
+    },
     url: 'https://www.vatican.va/archive/ENG0839/_P1K.HTM',
     lang: 'en',
     excerpts: newAmericanBible,
   },
   {
-    title: { ja: 'New Living Translation（現行掲載版）', en: 'New Living Translation (current online edition)' },
+    title: {
+      ja: 'New Living Translation（現行掲載版）',
+      en: 'New Living Translation (current online edition)',
+      es: 'New Living Translation (edición actual en línea)',
+      'zh-hans': '新普及译本（现行在线版）',
+    },
     url: 'https://www.biblegateway.com/passage/?search=Exodus+3%3A14-15&version=NLT',
     lang: 'en',
     excerpts: ['I AM WHO I AM', 'I AM has sent me to you', 'Yahweh, the God of your ancestors'],
   },
   {
-    title: { ja: '米国カトリック朗読聖書（2025年3月23日）', en: 'U.S. Catholic Lectionary (March 23, 2025)' },
+    title: {
+      ja: '米国カトリック朗読聖書（2025年3月23日）',
+      en: 'U.S. Catholic Lectionary (March 23, 2025)',
+      es: 'Leccionario católico de EE. UU. (23 de marzo de 2025)',
+      'zh-hans': '美国天主教读经集（2025年3月23日）',
+    },
     url: 'https://bible.usccb.org/bible/readings/032325-YearC.cfm',
     lang: 'en',
     excerpts: newAmericanBible,

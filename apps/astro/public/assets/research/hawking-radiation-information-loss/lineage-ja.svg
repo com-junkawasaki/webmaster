@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 735" width="600" height="735" role="img" aria-labelledby="title desc" xml:lang="ja">
+  <title id="title">ホーキング放射と情報損失の文献</title>
+  <desc id="desc">パーカーの粒子生成と時空の幾何を起点に、ホーキングの放射論文と情報損失論文をたどる。下段はランダウアーとベケンシュタインを結んだフックスの研究。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1l6 3-6 3" fill="none" stroke="#43516a" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif; fill: #18243a; }
+    .heading { font-size: 24px; font-weight: 700; }
+    .section { font-size: 18px; font-weight: 700; }
+    .node-title { font-size: 16px; font-weight: 700; }
+    .node-text { font-size: 14px; }
+    .edge-label { font-size: 12px; fill: #33465e; }
+    .edge { fill: none; stroke: #43516a; stroke-width: 1.5; marker-end: url(#arrow); }
+    .precursor rect { fill: #f0f3f8; stroke: #a8b4c5; }
+    .hawking rect { fill: #e7f1ff; stroke: #718db3; }
+    .later rect { fill: #e8f5f0; stroke: #72998b; }
+  </style>
+  <rect x="1" y="1" width="598" height="733" rx="14" fill="#fff" stroke="#bbc5d5"/>
+  <text class="heading" x="24" y="36">ホーキング放射と情報損失の文献</text>
+  <g class="precursor">
+    <rect x="24" y="57" width="241" height="79" rx="9"/>
+    <text class="node-title" x="38" y="82">パーカー 1968・1969</text>
+    <text class="node-text" x="38" y="100">膨張宇宙の粒子生成</text>
+    <text class="node-text" x="38" y="118">正・負周波数の混合</text>
+  </g>
+  <g class="precursor">
+    <rect x="335" y="57" width="241" height="79" rx="9"/>
+    <text class="node-title" x="349" y="82">ペンローズ 1964</text>
+    <text class="node-text" x="349" y="100">ヌル無限遠の時空幾何</text>
+    <text class="node-text" x="349" y="118">ホーキングとエリス、地平面講義</text>
+  </g>
+  <g class="precursor">
+    <rect x="24" y="177" width="241" height="66" rx="9"/>
+    <text class="node-title" x="38" y="202">ホーキング 1970</text>
+    <text class="node-text" x="38" y="220">宇宙での生成率を引用</text>
+  </g>
+  <g class="hawking">
+    <rect x="335" y="177" width="241" height="66" rx="9"/>
+    <text class="node-title" x="349" y="202">ホーキング 1974</text>
+    <text class="node-text" x="349" y="220">熱放射の速報</text>
+  </g>
+  <g class="precursor">
+    <rect x="24" y="285" width="241" height="95" rx="9"/>
+    <text class="node-title" x="38" y="310">カー時空と応力テンソル</text>
+    <text class="node-text" x="38" y="328">カーター／テューコルスキー</text>
+    <text class="node-text" x="38" y="346">スタロビンスキー／ウンルー</text>
+    <text class="node-text" x="38" y="364">ゼルドヴィッチほか</text>
+  </g>
+  <g class="hawking">
+    <rect x="335" y="285" width="241" height="95" rx="9"/>
+    <text class="node-title" x="349" y="310">ホーキング 1975</text>
+    <text class="node-text" x="349" y="328">波束を過去へ逆伝播</text>
+    <text class="node-text" x="349" y="346">熱的因子と散乱の透過率</text>
+    <text class="node-text" x="349" y="364">§2 ザックスほか（注21・22）</text>
+  </g>
+  <g class="hawking">
+    <rect x="335" y="422" width="241" height="65" rx="9"/>
+    <text class="node-title" x="349" y="447">ホーキング 1976</text>
+    <text class="node-text" x="349" y="465">完全蒸発と情報損失</text>
+  </g>
+  <path class="edge" d="M145 139V173"/>
+  <path class="edge" d="M455 139V173"/>
+  <path class="edge" d="M269 211H331" stroke-dasharray="4 4"/>
+  <path class="edge" d="M455 247V281"/>
+  <path class="edge" d="M269 334H331"/>
+  <path class="edge" d="M455 384V418"/>
+  <text class="edge-label" x="153" y="160">注7</text>
+  <text class="edge-label" x="463" y="160">注3–5</text>
+  <text class="edge-label" x="271" y="203">手法の系譜</text>
+  <text class="edge-label" x="463" y="268">詳細計算</text>
+  <text class="edge-label" x="278" y="325">§§3–4</text>
+  <text class="edge-label" x="463" y="405">注2・3</text>
+  <path d="M24 510H576" stroke="#bbc5d5"/>
+  <text class="section" x="24" y="536">後年の接続</text>
+  <g class="later">
+    <rect x="24" y="552" width="241" height="64" rx="9"/>
+    <text class="node-title" x="38" y="577">ランダウアー 1961</text>
+    <text class="node-text" x="38" y="595">ビット消去のコスト</text>
+  </g>
+  <g class="later">
+    <rect x="335" y="552" width="241" height="64" rx="9"/>
+    <text class="node-title" x="349" y="577">ベケンシュタイン 1973</text>
+    <text class="node-text" x="349" y="595">面積に比例するエントロピー</text>
+  </g>
+  <path class="edge" d="M145 620v13h93v16"/>
+  <path class="edge" d="M455 620v13h-93v16"/>
+  <g class="later">
+    <rect x="163" y="653" width="274" height="60" rx="9"/>
+    <text class="node-title" x="177" y="678">フックス 1992</text>
+    <text class="node-text" x="177" y="696">ランダウアー原理を地平面に応用</text>
+  </g>
+</svg>

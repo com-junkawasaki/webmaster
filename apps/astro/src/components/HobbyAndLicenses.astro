@@ -1,5 +1,5 @@
 ---
-import type { Locale } from "../i18n/ui";
+import type { Locale } from "../i18n/locales";
 
 interface Props {
   locale: Locale;
@@ -29,6 +29,22 @@ const content = {
       "一級小型船舶操縦士",
     ],
     imageAlt: "ヨットでセーリングする河崎純真",
+  },
+  es: {
+    heading: "Aficiones y licencias",
+    hobbyLabel: "Afición",
+    hobby: "Vela",
+    licensesLabel: "Licencias",
+    licenses: ["ISPA Day Skipper", "Licencia japonesa de primera clase para embarcaciones menores"],
+    imageAlt: "Jun Kawasaki navegando en un velero",
+  },
+  'zh-hans': {
+    heading: "爱好与执照",
+    hobbyLabel: "爱好",
+    hobby: "帆船运动",
+    licensesLabel: "执照",
+    licenses: ["ISPA Day Skipper", "日本一级小型船舶驾驶执照"],
+    imageAlt: "河崎纯真驾驶帆船",
   },
 } as const;
 

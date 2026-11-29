@@ -1,22 +1,30 @@
 ---
 import ThemeSwitcher from "../components/ThemeSwitcher.tsx";
 import "../styles/global.css";
-import { getLocaleFromUrl } from "../i18n/utils";
+import { languageTag, locales, type Locale } from "../i18n/locales";
+import { getLocaleFromUrl, getLocalizedLinks, useTranslations } from "../i18n/utils";
 
 export interface Props {
   title: string;
   description?: string;
   image?: string;
+  available?: readonly Locale[];
 }
 
-const { title, description = "Proverbs 1:7 The fear of Jehovah is the beginning of knowledge; But the foolish despise wisdom and instruction.", image = "/assets/posts/01/01.gif" } = Astro.props;
+const { title, available = locales, description = "Proverbs 1:7 The fear of Jehovah is the beginning of knowledge; But the foolish despise wisdom and instruction.", image = "/assets/posts/01/01.gif" } = Astro.props;
 
 const canonicalURL = Astro.site ? new URL(Astro.url.pathname, Astro.site) : Astro.url;
 const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
+const themeActions = {
+  dark: { text: `[${t('theme.dark')}]`, label: t('theme.toDark') },
+  light: { text: `[${t('theme.light')}]`, label: t('theme.toLight') },
+};
+const localized = getLocalizedLinks(Astro.url, available);
 ---
 
 <!doctype html>
-<html lang={locale}>
+<html lang={languageTag(locale)}>
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
@@ -26,6 +34,9 @@ const locale = getLocaleFromUrl(Astro.url);
 
     <!-- Canonical URL -->
     <link rel="canonical" href={canonicalURL} />
+    {localized.length > 1 && localized.map(({ lang, href }) => (
+      <link rel="alternate" hreflang={lang} href={new URL(href, canonicalURL)} />
+    ))}
 
     <!-- Primary Meta Tags -->
     <title>{title}</title>
@@ -56,7 +67,7 @@ const locale = getLocaleFromUrl(Astro.url);
     <link rel="manifest" href="/favicon/site.webmanifest" />
   </head>
   <body data-mode="light">
-    <ThemeSwitcher client:load />
+    <ThemeSwitcher client:load actions={themeActions} />
     <slot />
   </body>
 </html>

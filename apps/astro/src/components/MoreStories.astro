@@ -1,26 +1,10 @@
 ---
-import { getLocaleFromUrl, useTranslations, getPostTitle, getPostExcerpt } from '../i18n/utils';
-import type { Locale } from '../i18n/ui';
-
-interface Post {
-  slug: string;
-  data: {
-    title: string | { en: string; ja: string };
-    date: string;
-    author: {
-      name: string;
-      picture: string;
-    };
-    excerpt: string | { en: string; ja: string };
-    coverImage: string;
-    ogImage: {
-      url: string;
-    };
-  };
-}
+import { formatPostDate, getContentLocale, getLocaleFromUrl, useTranslations, getPostTitle, getPostExcerpt } from '../i18n/utils';
+import { languageTag, languages, type Locale } from '../i18n/locales';
+import type { CollectionEntry } from 'astro:content';
 
 interface Props {
-  posts: Post[];
+  posts: CollectionEntry<'posts'>[];
   locale?: Locale;
 }
 
@@ -34,15 +18,15 @@ const t = useTranslations(locale);
 
   <ul class="md-post-list">
     {posts.map((post) => {
-      const formattedDate = new Date(post.data.date).toLocaleDateString(
-        locale === 'ja' ? 'ja-JP' : 'en-US',
-        { year: 'numeric', month: 'short', day: 'numeric' }
-      );
+      const contentLocale = getContentLocale(post.data, locale);
+      const lang = languageTag(contentLocale);
+      const formattedDate = formatPostDate(post.data.date, locale, 'short');
       return (
         <li class="md-post-item">
-          <a href={`/${locale}/posts/${post.slug}`} class="md-post-link">{getPostTitle(post.data, locale)}</a>
+          <a href={`/${contentLocale}/posts/${post.slug}`} class="md-post-link" {lang} hreflang={lang}>{getPostTitle(post.data, contentLocale)}</a>
           <span class="md-post-date"> &mdash; {formattedDate}</span>
-          <p class="md-post-desc">{getPostExcerpt(post.data, locale)}</p>
+          {contentLocale !== locale && <span class="md-post-date" lang={lang}> · {languages[contentLocale]}</span>}
+          <p class="md-post-desc" {lang}>{getPostExcerpt(post.data, contentLocale)}</p>
         </li>
       );
     })}

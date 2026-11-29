@@ -7,36 +7,29 @@ import Career from "../../components/Career.tsx";
 import Achievements from "../../components/Achievements.tsx";
 import HobbyAndLicenses from "../../components/HobbyAndLicenses.astro";
 import { getCollection } from "astro:content";
-import { writingSections, type Locale } from "../../i18n/ui";
-import { getPostTitle, getPostExcerpt, useTranslations } from "../../i18n/utils";
+import { writingSections } from "../../i18n/ui";
+import { defaultContentLocales, locales } from "../../i18n/locales";
+import { getPostTitle, getPostExcerpt, getContentLocales, useTranslations } from "../../i18n/utils";
 
 export async function getStaticPaths() {
-  return [
-    { params: { locale: 'en' } },
-    { params: { locale: 'ja' } },
-  ];
+  return locales.map((locale) => ({ params: { locale }, props: { locale } }));
 }
 
-const locale = Astro.params.locale as Locale;
+const { locale } = Astro.props;
 const t = useTranslations(locale);
 const posts = await getCollection("posts");
 
-// Only list posts published in this locale (default: all locales).
-const localePosts = posts.filter(
-  (post) => (post.data.locales ?? ['en', 'ja']).includes(locale)
-);
-
-const sortedPosts = localePosts.sort((a, b) =>
+const sortedPosts = posts.sort((a, b) =>
   new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
 );
-
-const heroPost = sortedPosts[0];
-const morePosts = sortedPosts.slice(1);
-
-const title = "Jun Kawasaki";
+const localPosts = sortedPosts.filter((post) => getContentLocales(post.data).includes(locale));
+const heroPost = localPosts[0];
+const listedPosts = defaultContentLocales.includes(locale) ? localPosts : sortedPosts;
+const morePosts = listedPosts.filter((post) => post !== heroPost);
+const title = t('site.title');
 ---
 
-<BlogLayout title={title}>
+<BlogLayout title={title} description={t('site.tagline')}>
   <main class="md-body">
     <Intro />
     <nav aria-label={t('nav.writing')} class="flex flex-wrap gap-x-4 text-sm">
@@ -58,8 +51,8 @@ const title = "Jun Kawasaki";
     {morePosts.length > 0 && (
       <MoreStories posts={morePosts} locale={locale} />
     )}
-    <Career client:load />
-    <Achievements client:load />
+    <Career {locale} />
+    <Achievements {locale} />
     <HobbyAndLicenses locale={locale} />
   </main>
 </BlogLayout>

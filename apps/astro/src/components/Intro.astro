@@ -1,15 +1,15 @@
 ---
-import { getLocaleFromUrl, useTranslations, getSwitchLocalePath } from '../i18n/utils';
+import LanguageNavigation from './i18n/LanguageNavigation.astro';
+import { getLocaleFromUrl, useTranslations } from '../i18n/utils';
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
-const switchPath = getSwitchLocalePath(Astro.url);
 ---
 
 <header>
   <div class="md-header-row">
     <h1 class="md-title">{t('site.title')}</h1>
-    <a href={switchPath} class="md-lang-switch">{t('lang.switch')}</a>
+    <LanguageNavigation />
   </div>
   <p class="md-tagline">{t('site.tagline')}</p>
 </header>
@@ -19,6 +19,8 @@ const switchPath = getSwitchLocalePath(Astro.url);
   .md-header-row {
     display: flex;
     align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 1em;
     justify-content: space-between;
   }
 
@@ -36,24 +38,6 @@ const switchPath = getSwitchLocalePath(Astro.url);
 
   :global(body[data-mode="dark"]) .md-title {
     border-bottom-color: #30363d;
-  }
-
-  .md-lang-switch {
-    color: #0969da;
-    text-decoration: none;
-    font-size: 0.875em;
-    font-family: 'Poppins', 'Noto Sans JP', ui-sans-serif, system-ui, sans-serif;
-    font-weight: 600;
-    margin-left: 1em;
-    white-space: nowrap;
-  }
-
-  .md-lang-switch:hover {
-    text-decoration: underline;
-  }
-
-  :global(body[data-mode="dark"]) .md-lang-switch {
-    color: #58a6ff;
   }
 
   .md-tagline {

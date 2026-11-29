@@ -1,6 +1,6 @@
 ---
-import { getLocaleFromUrl, useTranslations } from '../i18n/utils';
-import type { Locale } from '../i18n/ui';
+import { formatPostDate, getLocaleFromUrl, useTranslations } from '../i18n/utils';
+import type { Locale } from '../i18n/locales';
 
 interface Props {
   title: string;
@@ -19,10 +19,7 @@ const { title, coverImage, date, excerpt, author, slug, locale: propLocale } = A
 const locale = propLocale || getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 
-const formattedDate = new Date(date).toLocaleDateString(
-  locale === 'ja' ? 'ja-JP' : 'en-US',
-  { year: 'numeric', month: 'long', day: 'numeric' }
-);
+const formattedDate = formatPostDate(date, locale, 'long');
 ---
 
 <section class="md-hero-post">
@@ -35,7 +32,7 @@ const formattedDate = new Date(date).toLocaleDateString(
     <p class="md-post-meta">
       <time datetime={date}>{formattedDate}</time> &mdash; {author.name}
     </p>
-    <img src={coverImage} alt={`Cover Image for ${title}`} class="md-post-image" />
+    <img src={coverImage} alt={t('posts.cover', { title })} class="md-post-image" />
     <p class="md-post-excerpt">{excerpt}</p>
   </article>
 </section>

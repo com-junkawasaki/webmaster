@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 
 type Theme = "dark" | "light";
 
-const ThemeSwitcher = () => {
+interface ThemeAction {
+  text: string;
+  label: string;
+}
+
+const ThemeSwitcher = ({ actions }: { actions: Record<Theme, ThemeAction> }) => {
   const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
@@ -30,8 +35,10 @@ const ThemeSwitcher = () => {
     localStorage.setItem("theme", newTheme);
   };
 
+  const nextTheme = theme === "dark" ? "light" : "dark";
+  const action = actions[nextTheme];
+
   const toggleTheme = () => {
-    const nextTheme = theme === "dark" ? "light" : "dark";
     setTheme(nextTheme);
     updateTheme(nextTheme);
   };
@@ -56,10 +63,9 @@ const ThemeSwitcher = () => {
       }}
       onMouseEnter={(e) => { e.currentTarget.style.opacity = '1'; }}
       onMouseLeave={(e) => { e.currentTarget.style.opacity = '0.6'; }}
-      aria-label="Toggle theme"
-      title={`Theme: ${theme}`}
+      aria-label={action.label}
     >
-      {theme === "dark" ? "[light]" : "[dark]"}
+      {action.text}
     </button>
   );
 };

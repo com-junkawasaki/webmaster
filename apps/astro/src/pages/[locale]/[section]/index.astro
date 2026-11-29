@@ -1,0 +1,48 @@
+---
+import { getCollection } from "astro:content";
+import WritingLayout from "../../../layouts/WritingLayout.astro";
+import { languages, writingSections, type Locale } from "../../../i18n/ui";
+import { useTranslations } from "../../../i18n/utils";
+
+export function getStaticPaths() {
+  return (Object.keys(languages) as Locale[]).flatMap((locale) =>
+    writingSections.map((section) => ({
+      params: { locale, section },
+      props: { locale, section },
+    }))
+  );
+}
+
+const { locale, section } = Astro.props;
+const t = useTranslations(locale);
+const title = t(`${section}.title`);
+const description = t(`${section}.description`);
+const entries = (await getCollection(section)).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date) || a.slug.localeCompare(b.slug)
+);
+---
+
+<WritingLayout {title} {description} {section}>
+  <p>{description}</p>
+  <ul class="entry-list" role="list">
+    {entries.map(({ data, slug }) => (
+      <li>
+        <div class="text-sm"><time datetime={data.date}>{data.date}</time> · {data.topic[locale]}</div>
+        <a class="font-semibold" href={`/${locale}/${section}/${slug}/`}>{data.title[locale]}</a>
+        <div>{data.excerpt[locale]}</div>
+      </li>
+    ))}
+  </ul>
+</WritingLayout>
+
+<style>
+  .md-body .entry-list {
+    list-style: none;
+    padding-inline-start: 0;
+  }
+
+  .entry-list li {
+    border-block-start: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    padding-block: .85rem;
+  }
+</style>

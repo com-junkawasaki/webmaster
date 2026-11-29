@@ -9,6 +9,10 @@ export const defaultLocale: Locale = 'en';
 
 export const ui = {
   en: {
+    'nav.writing': 'Sections',
+    'research.title': 'Research',
+    'research.description': 'Research questions, study designs, and progress.',
+    'research.navigation': 'Research pages',
     'site.title': 'Jun Kawasaki',
     'site.tagline': 'Good Vibes For Children.',
     'nav.back': 'Jun Kawasaki.',
@@ -21,6 +25,10 @@ export const ui = {
     'lang.switch': '日本語',
   },
   ja: {
+    'nav.writing': 'サイトのセクション',
+    'research.title': '研究',
+    'research.description': '研究の問い、検証計画、進捗を記録しています。',
+    'research.navigation': '研究の案内',
     'site.title': 'Jun Kawasaki',
     'site.tagline': 'Good Vibes For Children.',
     'nav.back': 'Jun Kawasaki.',
@@ -33,3 +41,6 @@ export const ui = {
     'lang.switch': 'English',
   },
 } as const;
+
+export const writingSections = ['research', 'notes'] as const;
+export type WritingSection = (typeof writingSections)[number];

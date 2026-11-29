@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 735" width="600" height="735" role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">Papers behind Hawking’s argument</title>
+  <desc id="desc">The top branch follows the precursors and the radiation papers to the information-loss argument. The lower branch shows Fuchs’s application of Landauer’s principle to Bekenstein’s entropy proposal.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1l6 3-6 3" fill="none" stroke="#43516a" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif; fill: #18243a; }
+    .heading { font-size: 24px; font-weight: 700; }
+    .section { font-size: 18px; font-weight: 700; }
+    .node-title { font-size: 16px; font-weight: 700; }
+    .node-text { font-size: 14px; }
+    .edge-label { font-size: 12px; fill: #33465e; }
+    .edge { fill: none; stroke: #43516a; stroke-width: 1.5; marker-end: url(#arrow); }
+    .precursor rect { fill: #f0f3f8; stroke: #a8b4c5; }
+    .hawking rect { fill: #e7f1ff; stroke: #718db3; }
+    .later rect { fill: #e8f5f0; stroke: #72998b; }
+  </style>
+  <rect x="1" y="1" width="598" height="733" rx="14" fill="#fff" stroke="#bbc5d5"/>
+  <text class="heading" x="24" y="36">Papers behind Hawking’s argument</text>
+  <g class="precursor">
+    <rect x="24" y="57" width="241" height="79" rx="9"/>
+    <text class="node-title" x="38" y="82">Parker 1968–1969</text>
+    <text class="node-text" x="38" y="100">Particle creation in cosmology</text>
+    <text class="node-text" x="38" y="118">Positive and negative modes mix</text>
+  </g>
+  <g class="precursor">
+    <rect x="335" y="57" width="241" height="79" rx="9"/>
+    <text class="node-title" x="349" y="82">Penrose 1964</text>
+    <text class="node-text" x="349" y="100">Geometry of null infinity</text>
+    <text class="node-text" x="349" y="118">Hawking–Ellis, horizon lectures</text>
+  </g>
+  <g class="precursor">
+    <rect x="24" y="177" width="241" height="66" rx="9"/>
+    <text class="node-title" x="38" y="202">Hawking 1970</text>
+    <text class="node-text" x="38" y="220">Cites Parker’s production rate</text>
+  </g>
+  <g class="hawking">
+    <rect x="335" y="177" width="241" height="66" rx="9"/>
+    <text class="node-title" x="349" y="202">Hawking 1974</text>
+    <text class="node-text" x="349" y="220">Predicts thermal emission</text>
+  </g>
+  <g class="precursor">
+    <rect x="24" y="285" width="241" height="95" rx="9"/>
+    <text class="node-title" x="38" y="310">Kerr and stress–energy</text>
+    <text class="node-text" x="38" y="328">Carter / Teukolsky</text>
+    <text class="node-text" x="38" y="346">Starobinsky / Unruh</text>
+    <text class="node-text" x="38" y="364">Zel’dovich and Starobinsky</text>
+  </g>
+  <g class="hawking">
+    <rect x="335" y="285" width="241" height="95" rx="9"/>
+    <text class="node-title" x="349" y="310">Hawking 1975</text>
+    <text class="node-text" x="349" y="328">Traces wave packets backward</text>
+    <text class="node-text" x="349" y="346">Thermal and transmission factors</text>
+    <text class="node-text" x="349" y="364">§2 Penrose / Sachs, refs. 21–22</text>
+  </g>
+  <g class="hawking">
+    <rect x="335" y="422" width="241" height="65" rx="9"/>
+    <text class="node-title" x="349" y="447">Hawking 1976</text>
+    <text class="node-text" x="349" y="465">Evaporation and information loss</text>
+  </g>
+  <path class="edge" d="M145 139V173"/>
+  <path class="edge" d="M455 139V173"/>
+  <path class="edge" d="M269 211H331" stroke-dasharray="4 4"/>
+  <path class="edge" d="M455 247V281"/>
+  <path class="edge" d="M269 334H331"/>
+  <path class="edge" d="M455 384V418"/>
+  <text class="edge-label" x="153" y="160">ref. 7</text>
+  <text class="edge-label" x="463" y="160">refs. 3–5</text>
+  <text class="edge-label" x="274" y="203">method</text>
+  <text class="edge-label" x="463" y="268">derivation</text>
+  <text class="edge-label" x="278" y="325">§§3–4</text>
+  <text class="edge-label" x="463" y="405">refs. 2–3</text>
+  <path d="M24 510H576" stroke="#bbc5d5"/>
+  <text class="section" x="24" y="536">Later connection</text>
+  <g class="later">
+    <rect x="24" y="552" width="241" height="64" rx="9"/>
+    <text class="node-title" x="38" y="577">Landauer 1961</text>
+    <text class="node-text" x="38" y="595">Cost of bit erasure</text>
+  </g>
+  <g class="later">
+    <rect x="335" y="552" width="241" height="64" rx="9"/>
+    <text class="node-title" x="349" y="577">Bekenstein 1973</text>
+    <text class="node-text" x="349" y="595">Entropy proportional to area</text>
+  </g>
+  <path class="edge" d="M145 620v13h93v16"/>
+  <path class="edge" d="M455 620v13h-93v16"/>
+  <g class="later">
+    <rect x="163" y="653" width="274" height="60" rx="9"/>
+    <text class="node-title" x="177" y="678">Fuchs 1992</text>
+    <text class="node-text" x="177" y="696">Applies Landauer at the horizon</text>
+  </g>
+</svg>

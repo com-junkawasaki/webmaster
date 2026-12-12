@@ -25,6 +25,8 @@ AIに「この値を足して」と頼んだとき、出てきた式が人間に
 
 ## 最適化には、守るべき前提がある
 
+Cliff Click氏とコンパイラの設計について意見を交換した。その機会に、Amuでは何を先に守りたいかを、自分の言葉で書いておこうと思った。
+
 Cliff ClickがHotSpotについて語った公開インタビューに、気に入っている話がある。JITコンパイラが「このクラスにサブクラスはいくつあるか」と実行系に聞く。コンパイルしている間にもクラスは読み込まれるから、その答えを前提にした最適化には依存の記録が要る。変更時に最適化を取り消すには、使った前提を漏れなく把握する必要がある。速さを引き出すために、どの事実が成り立っている間だけその変換を使えるのかを、コンパイラが把握しておくという話だ。[Cliff Clickの公開インタビュー](https://www.raincodelabs.com/cliff-click/)
 
 Amuで私が優先したいのは、受理したプログラムの意味と、実行に与える権限の境界だ。たとえば保存した成果物を別の場所で動かすなら、元の検査がどのコードと依存に対して行われ、どの実行プロファイルで何を許したかを確かめたい。最適化後に同じ答えが返っても、前より広い権限で動くなら、私が守りたかった約束は失われている。
@@ -41,6 +43,8 @@ A compiler needs priorities. Runtime speed, compilation latency, binary size, an
 When I ask an AI to add two values, I want a person to be able to read the expression it produces. When I run it, I also want to be able to explain whether it can touch a file or a network, how much computation it can use, and where an operation outside its authority will be refused. I want the same rules for code written by a person and code written by a model. [Kotoba design](https://kotoba-lang.org/) · [Lisp that AI also writes](/en/posts/lisp-when-ai-writes-code/)
 
 ## An optimization has assumptions it must keep
+
+I exchanged views on compiler design with Cliff Click. That conversation prompted me to put into my own words what I want Amu to preserve first.
 
 In a public interview about HotSpot, Cliff Click describes a problem I keep returning to. A JIT may ask the runtime how many subclasses a class has. Classes can load while compilation is in progress, so an optimization that relies on the answer needs a record of its dependencies. To undo that optimization when circumstances change, the system must capture the assumptions it relied on. Finding a faster path means knowing when its assumptions still hold. [Cliff Click's public interview](https://www.raincodelabs.com/cliff-click/)
 

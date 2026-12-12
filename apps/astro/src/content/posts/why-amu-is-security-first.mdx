@@ -1,0 +1,84 @@
+---
+title:
+  ja: "コンパイラには優先順位がいる。Amuはsecurity first"
+  en: "A Compiler Needs Priorities. Amu Puts Security First."
+date: "2026-12-12"
+author:
+  name: "Jun Kawasaki"
+  picture: "/assets/posts/authors/jk.jpg"
+excerpt:
+  ja: "誰が書いたコードでも、同じ型・副作用・権限の規則を通す。AIが書くLispのコンパイラで、何を先に守り、何をその範囲で速くするのか。"
+  en: "What should a compiler preserve before it makes a program faster? In Amu, code from humans and models goes through the same checks for types, effects, and authority."
+coverImage: "/assets/posts/preview/cover.jpg"
+ogImage:
+  url: "/assets/posts/preview/cover.jpg"
+---
+
+import Ja from '../../components/i18n/Ja.astro';
+import En from '../../components/i18n/En.astro';
+
+<Ja>
+
+コンパイラには優先順位がいる。実行時間、コンパイル待ち時間、バイナリの大きさ、診断の読みやすさ。どれも良くしたいが、設計では、条件がぶつかったときに何を先に守るかを決めることになる。KotobaのコンパイラAmuで、私が真っ先に守りたいのは、プログラムが何をしてよいかという約束だ。これを **security first** と呼んでいる。
+
+AIに「この値を足して」と頼んだとき、出てきた式が人間にも読めるとうれしい。そこから一歩進んで、その式を動かすときにネットワークやファイルに触れるか、使える計算量はどのくらいか、許していない操作をどこで止めるかまで説明できるようにしたい。書いたのが人でもAIでも、この問いには同じ規則で答えたい。[Kotobaの設計](https://kotoba-lang.org/) · [AIも書くLisp](/ja/posts/lisp-when-ai-writes-code/)
+
+## 最適化には、守るべき前提がある
+
+Cliff ClickがHotSpotについて語った公開インタビューに、気に入っている話がある。JITコンパイラが「このクラスにサブクラスはいくつあるか」と実行系に聞く。コンパイルしている間にもクラスは読み込まれるから、その答えを前提にした最適化には依存の記録が要る。変更時に最適化を取り消すには、使った前提を漏れなく把握する必要がある。速さを引き出すために、どの事実が成り立っている間だけその変換を使えるのかを、コンパイラが把握しておくという話だ。[Cliff Clickの公開インタビュー](https://www.raincodelabs.com/cliff-click/)
+
+Amuで私が優先したいのは、受理したプログラムの意味と、実行に与える権限の境界だ。たとえば保存した成果物を別の場所で動かすなら、元の検査がどのコードと依存に対して行われ、どの実行プロファイルで何を許したかを確かめたい。最適化後に同じ答えが返っても、前より広い権限で動くなら、私が守りたかった約束は失われている。
+
+## どこで何を確かめるか
+
+Kotobaの型検査は、`(+ 40 true)` を `E2104` で拒否する。公開教材では、対応していない操作 `slurp` も `E2101` で拒否する。この二つの例から、受理できる型と演算の範囲を試せる。ファイルやネットワークに触れることを認める実行プロファイルでは、その操作の許可も確かめる必要がある。[Amuの正常例と拒否例](https://www.kotoba-lang.org/ja/docs/amu/examples/)
+
+</Ja>
+<En>
+
+A compiler needs priorities. Runtime speed, compilation latency, binary size, and readable diagnostics all matter. The design has to say which obligations come first when those goals collide. For Amu, the Kotoba compiler, my first obligation is to preserve the agreement about what the program may do. That is what I mean by **security first**.
+
+When I ask an AI to add two values, I want a person to be able to read the expression it produces. When I run it, I also want to be able to explain whether it can touch a file or a network, how much computation it can use, and where an operation outside its authority will be refused. I want the same rules for code written by a person and code written by a model. [Kotoba design](https://kotoba-lang.org/) · [Lisp that AI also writes](/en/posts/lisp-when-ai-writes-code/)
+
+## An optimization has assumptions it must keep
+
+In a public interview about HotSpot, Cliff Click describes a problem I keep returning to. A JIT may ask the runtime how many subclasses a class has. Classes can load while compilation is in progress, so an optimization that relies on the answer needs a record of its dependencies. To undo that optimization when circumstances change, the system must capture the assumptions it relied on. Finding a faster path means knowing when its assumptions still hold. [Cliff Click's public interview](https://www.raincodelabs.com/cliff-click/)
+
+For Amu, the priorities I am choosing are the meaning of an admitted program and its execution authority. If I move an artifact to another host, I want to know which code and dependencies were checked, which profile was selected, and what it permitted. If an optimization gives the same answer while giving the program more authority, it breaks the agreement I wanted to preserve.
+
+## What gets checked, and where
+
+The Kotoba type checker rejects `(+ 40 true)` with `E2104`. The Amu course also records `E2101` for `slurp`, an operation that is unavailable in that example. Those controls exercise the admitted types and operations. An execution profile that allows access to files or networks must also check the authority for the operation. [Amu course controls](https://www.kotoba-lang.org/docs/amu/examples/)
+
+</En>
+
+<Ja>
+
+1. **Amuが検査する。** 名前と型を解決し、呼び出し先も含めた副作用を検査する。選んだプロファイルで必要な操作を許可の範囲に収められるか、成果物を作る前に調べる。
+2. **成果物の前提を明示する。** どの定義と依存を検査し、どのポリシーとターゲットを使ったかを、成果物の識別と結びつける。定義のCIDで分かるのは内容の同一性で、実行権限は別途判断する。
+3. **実行ホストが制約を適用する。** 操作を許す判断は `grant` が行い、実行時の環境が許された操作と資源の範囲を守らせる。たとえばAmuの閉じた `i64` プロファイルには、実行予算を使い切ったことを型付きの結果と残量で記録する経路がある。使える操作や記録できる結果は、プロファイルごとの実装と検証に従う。
+
+[検査から実行までの構成](https://github.com/kotoba-lang/kotoba-lang/blob/main/docs/stack-architecture.md) · [閉じたi64プロファイルの実行記録と検証](https://github.com/kotoba-lang/amu/blob/main/docs/kototama-i64-receipt.md)
+
+## この優先順位で速くする
+
+たとえば `(+ 40 2)` を `42` に畳むときは、後続処理が観測する値と予算について何が保たれるかを考える。AmuにあるLean 4の証明は、検査済みの入力などを前提とした、一つの `i64` 定数加算の規則についてのモデル証明だ。グラフ簡約や機械語生成まで含む意味保存は、範囲を広げて取り組んでいる。コンパイラ、ホスト、許可の判断や外部サービスも、引き続き信頼と検証の対象になる。[Lean 4の証明範囲](https://github.com/kotoba-lang/amu/blob/96898e7a40442a0368e103fdfc4ab7fe7908f085/proofs/sir-i64-add/README.md) · [Kotobaの言語意味論](https://github.com/kotoba-lang/kotoba-lang/blob/main/docs/lang/semantics-ssot.md)
+
+私は生成されたコードを、速く回したい。その前に、動かしたいと判断したのはどの式か、外部への何を許したか、拒否されたときはどこで止まったかを、手元で調べられるようにしたい。この三つを説明できる範囲で、速さを詰めていく。Amuの設計で優先順位を付けるというのは、そういうことだ。
+
+</Ja>
+<En>
+
+1. **Amu checks the program.** It resolves names and types and checks effects, including those of callees. It checks that the operations required by the selected profile fit within the admitted authority before emitting an artifact.
+2. **The artifact binds its assumptions.** The artifact identity ties together the checked code and dependencies, policy, and target. A definition CID identifies content. The decision about where it may run is separate.
+3. **The host enforces the limits.** `grant` makes permission decisions, and the runtime host enforces the permitted operations and resource bounds. For example, Amu's closed `i64` profile can report exhaustion as a typed outcome with remaining fuel. The operations and observations available depend on the implementation and qualification of the selected profile.
+
+[Architecture from checking to enforcement](https://github.com/kotoba-lang/kotoba-lang/blob/main/docs/stack-architecture.md) · [Closed i64 execution receipts and qualification](https://github.com/kotoba-lang/amu/blob/main/docs/kototama-i64-receipt.md)
+
+## Improving speed within those constraints
+
+When folding `(+ 40 2)` to `42`, I want to know what happens to the value and budget observable by the rest of the computation. Amu has a Lean 4 model proof for one `i64` constant-addition rule, under assumptions that include checked input. Preserving meaning through graph reduction and machine-code generation remains a larger verification goal. The compiler, host, permission decisions, and external providers all remain within the trust and verification boundary. [Scope of the Lean proof](https://github.com/kotoba-lang/amu/blob/96898e7a40442a0368e103fdfc4ab7fe7908f085/proofs/sir-i64-add/README.md) · [Kotoba language semantics](https://github.com/kotoba-lang/kotoba-lang/blob/main/docs/lang/semantics-ssot.md)
+
+I want generated code to run fast. First, I want to be able to find the expression I approved, see which external operations it could perform, and find where it stopped if it was refused. Then I want to make it faster within those obligations. That is the priority I am setting for Amu.
+
+</En>

@@ -1,0 +1,194 @@
+---
+title:
+  ja: "昔はAIを書くためのLisp、今はAIも書くLisp"
+  en: "Lisp Was for Writing AI. Now AI Writes Lisp, Too."
+date: "2026-12-12"
+author:
+  name: "Jun Kawasaki"
+  picture: "/assets/posts/authors/jk.jpg"
+excerpt:
+  ja: "マッカーシーのLispから、AIが書いた式を人間が読み、検査し、実行までたどれる計算機へ。Kotoba・Amu・AIUEOSでLisp Machineを作る理由。"
+  en: "From McCarthy's Lisp to a machine where we can read, check, and trace the code that AI writes. Why I am building a Lisp machine with Kotoba, Amu, and AIUEOS."
+coverImage: "/assets/posts/preview/cover.jpg"
+ogImage:
+  url: "/assets/posts/preview/cover.jpg"
+---
+
+import Ja from '../../components/i18n/Ja.astro';
+import En from '../../components/i18n/En.astro';
+
+<Ja>
+
+昔はAIを書くためのLisp、今はAIも書くLisp。
+
+AIが書いたコードを読んで「これなら動かしたい」と思ったあと、その式がどう変換され、どこまで触れる権限を持って走ったかも、自分で確かめたい。人にも処理系にも読める式を出発点にして、コンパイラとOSの先までその式をたどれるようにする。Kotoba・Amu・AIUEOSでLisp Machineを作っているのは、そのためだ。
+
+## まず、Kotobaで42を書く
+
+</Ja>
+<En>
+
+Lisp was a language for writing AI. Now AI writes Lisp, too.
+
+When I read code an AI has written and decide I want to run it, I also want to see how the compiler transformed it and what it was allowed to touch. I want to start with an expression that a person and a compiler can both read, then follow it through the compiler and into the operating system. That is why I am building a Lisp machine with Kotoba, Amu, and AIUEOS.
+
+## Start with 42 in Kotoba
+
+</En>
+
+```text
+(ns lesson.arithmetic (:export [main]))
+(defn main [] :i64 (+ 40 2))
+```
+
+<Ja>
+
+最初の行の `ns` は名前空間を宣言する。`(:export [main])` は、その中の `main` をホストから呼べるようにする指定だ。二行目は `(defn 名前 [引数] 戻り値の型 本体)` と読む。`[]` は引数なし、`:i64` は64ビット整数を返すという指定で、`(+ 40 2)` が関数の本体だ。
+
+`(+ (+ 20 20) 2)` と書けば、足し算の中に同じ形の式が入る。分岐を足しても、読み方は同じだ。以下は公開教材の `03-branch.kotoba` を改行したもの。`let` の `[x 40]` で `x` に `40` を束縛し、`if` の条件 `(= x 40)` が真なので `(+ x 2)` の枝を評価する。教材のmacOS ARM64の観測では、どちらの例もAmuの `check` が `ok`、`run` が `42` を返した。[言語仕様](https://github.com/kotoba-lang/kotoba-lang/blob/main/docs/lang/semantics-ssot.md) · [Amu教材の実行例](https://www.kotoba-lang.org/ja/docs/amu/examples/)
+
+</Ja>
+<En>
+
+The first form declares a namespace. `(:export [main])` exposes `main` to the host. Read the second form as `(defn name [parameters] return-type body)`. The empty vector means the function takes no arguments, `:i64` declares a 64-bit integer result, and `(+ 40 2)` is the body.
+
+In `(+ (+ 20 20) 2)`, an addition contains another expression of the same shape. A branch follows the same reading pattern. The example below reformats `03-branch.kotoba` from the Amu course. The `let` binds `x` to `40`, then `if` evaluates `(+ x 2)` because `(= x 40)` is true. In the course's recorded macOS ARM64 run, both examples returned `ok` from `check` and `42` from `run`. [Language semantics](https://github.com/kotoba-lang/kotoba-lang/blob/main/docs/lang/semantics-ssot.md) · [Amu course examples](https://www.kotoba-lang.org/docs/amu/examples/)
+
+</En>
+
+```text
+(ns lesson.branch (:export [main]))
+(defn main [] :i64
+  (let [x 40]
+    (if (= x 40)
+      (+ x 2)
+      0)))
+```
+
+<Ja>
+
+Kotobaの表記はClojureを参考にしている。`cljk` やEDNは、対応する入力をKotobaの正規S式に読み込む互換の入り口だ。ここで書いているのは `:i64` の型指定も含めたKotobaの文法である。処理系は正規S式をIPLDデータとして扱い、内容から計算した識別子（CID）で定義を指せる。人が読んだ式をどの定義として処理したか、あとで調べる手がかりになる。[Kotobaの設計](https://github.com/kotoba-lang/kotoba-lang#what-kotoba-feels-like)
+
+## AIという名前からLISPへ
+
+1955年8月31日、ジョン・マッカーシーは、マーヴィン・ミンスキー、ナサニエル・ロチェスター、クロード・シャノンとともに、翌夏にダートマス大学で研究会を開く提案を出した。表題に置いたのが **Artificial Intelligence** だった。機械に言語を使わせ、抽象化や学習をどう扱わせるかを研究する計画だ。マッカーシーは後年、研究会に名前が必要だったのでこの語を選んだ、と振り返っている。[ダートマス提案書](https://www-formal.stanford.edu/jmc/history/dartmouth/dartmouth.html) · [マッカーシーの口述史](https://archive.computerhistory.org/resources/access/text/2012/10/102658149-05-01-acc.pdf#page=6)
+
+翌1956年の研究会で、マッカーシーは定理証明プログラム `Logic Theorist` に使われたリスト処理言語IPLを知った。自身の回顧によれば、IBM 704でAIを研究するために、記号式を分解したり組み立てたりできる言語が欲しくなった。MITでLISP（LISt Processor）の実装が始まったのは1958年秋。1960年の論文では、LISPの式をデータとして表し、その値を求める `eval` を記述した。スティーブ・ラッセルがそれを動くインタプリタにしたことで、リストの形で書かれたプログラムをそのまま動かせるようになった。[Lisp前史](https://www-formal.stanford.edu/jmc/history/lisp/node2.html) · [実装の回顧](https://www-formal.stanford.edu/jmc/history/lisp/node3.html) · [1960年の論文](https://www-formal.stanford.edu/jmc/recursive/recursive.html)
+
+1970年代には、MITのLisp MachineプロジェクトがLispをシステム言語として扱った。1977年の報告書では、言語と一緒にエディタ、入出力、メモリ管理が語られている。私がその話に惹かれるのは、関数を読むところから計算機の中を覗くところまで、手を伸ばせる感覚があるからだ。[MIT AI LabのLisp Machine進捗報告](https://dspace.mit.edu/entities/publication/c6d82ef4-939b-43d6-afb4-ba562a28417a)
+
+## Amuはコンパイラをsecurity firstで作る
+
+`(+ 40 true)` はS式として読める。二つ目の引数 `true` は真偽値なので、整数の加算を求める式としては、Amuの `check` が `E2104` で拒否する。AIが書いたコードにも、人が書いたコードにも、同じ規則を適用する。
+
+**Amuが目指すのは、security firstのコンパイラだ。** 外部操作を使うプログラムでは、型だけでなくファイルやネットワークに触れる副作用も調べる。要求した権限と対象の実行プロファイルを照合し、許可の範囲を実行ホストに引き渡せる経路で成果物を作る。実行時の許可と制限はホストでも確かめる。この順番を、生成コードを速くする仕事の前提にしている。[Kotoba公式サイト](https://kotoba-lang.org/) · [Amuの公開実装](https://github.com/kotoba-lang/amu) · [Amuはなぜsecurity firstなのか](/ja/posts/why-amu-is-security-first/)
+
+最適化の根拠も見えるようにしたい。たとえば、二つの `i64` 定数を足す計算を一つの定数に置き換える規則には、検査済みの入力などを前提に、64ビットの折り返しを含む値と残りの実行予算がモデル上で保たれることを示したLean 4の証明がある。適合テストは言語の規則を例ごとに確かめる。変換全体の意味保存は、個別の証拠を積み重ねて確かめていく課題だ。[言語意味論と適合テスト](https://github.com/kotoba-lang/kotoba-lang/blob/main/docs/lang/semantics-ssot.md) · [Lean 4の証明と再現手順](https://github.com/kotoba-lang/amu/blob/96898e7a40442a0368e103fdfc4ab7fe7908f085/proofs/sir-i64-add/README.md)
+
+</Ja>
+<En>
+
+Kotoba takes inspiration from Clojure's notation. `cljk` and EDN are compatibility surfaces for reading supported input into Kotoba's canonical S-expression form. The examples here use Kotoba's own syntax, including its `:i64` annotation. The implementation represents the canonical form as IPLD data and can identify a definition by a content identifier, or CID. It gives me a way to look up the definition the compiler processed. [Kotoba's design](https://github.com/kotoba-lang/kotoba-lang#what-kotoba-feels-like)
+
+## From the name of AI to LISP
+
+On August 31, 1955, John McCarthy, Marvin Minsky, Nathaniel Rochester, and Claude Shannon proposed a research gathering at Dartmouth for the following summer. The title called the subject **Artificial Intelligence**. The proposal asked how machines might use language, form abstractions, and learn. McCarthy later recalled choosing the term because the summer research project needed a name. [Dartmouth proposal](https://www-formal.stanford.edu/jmc/history/dartmouth/dartmouth.html) · [McCarthy oral history](https://archive.computerhistory.org/resources/access/text/2012/10/102658149-05-01-acc.pdf#page=6)
+
+At the 1956 gathering, McCarthy learned about IPL, the list-processing language used for the `Logic Theorist` theorem prover. He recalled wanting a language for AI research on the IBM 704 that could take symbolic expressions apart and assemble them again. Work on LISP, short for LISt Processor, began at MIT in the fall of 1958. His 1960 paper represented LISP expressions as data and described an `eval` function that computed their values. Steve Russell implemented it as an interpreter, making it possible to run programs written in the list notation. [Lisp prehistory](https://www-formal.stanford.edu/jmc/history/lisp/node2.html) · [Implementation recollections](https://www-formal.stanford.edu/jmc/history/lisp/node3.html) · [1960 paper](https://www-formal.stanford.edu/jmc/recursive/recursive.html)
+
+In the 1970s, MIT's Lisp Machine project used Lisp as a system language. Its 1977 report discusses the editor, I/O, and memory management alongside the language. What draws me to that work is the feeling that I can start by reading a function and keep looking deeper into the machine. [MIT AI Lab's progress report](https://dspace.mit.edu/entities/publication/c6d82ef4-939b-43d6-afb4-ba562a28417a)
+
+## Amu is a security-first compiler
+
+`(+ 40 true)` is a readable S-expression. Its second argument is a Boolean, so Amu's `check` rejects the integer addition with `E2104`. The same rules apply to code a model wrote and code a person wrote.
+
+**Amu aims to put security first.** For code that requests external operations, the compiler checks effects such as access to files or the network alongside types. It checks requested capabilities against the execution profile and produces an artifact through a path that can carry the admitted authority to the host. The host checks permissions and limits again at run time. I treat that order as a condition for improving generated-code performance. [Kotoba](https://kotoba-lang.org/) · [Amu source](https://github.com/kotoba-lang/amu) · [Why Amu puts security first](/en/posts/why-amu-is-security-first/)
+
+I want the reasons behind optimizations to be inspectable, too. For one rule that replaces an addition of two `i64` constants with their sum, we have a Lean 4 proof over a model. Given its assumptions, including checked input, the rule preserves the value with 64-bit wraparound and the remaining execution budget. Conformance tests check concrete cases against the language rules. Establishing preservation across the full transformation pipeline remains work to do. [Language semantics and conformance](https://github.com/kotoba-lang/kotoba-lang/blob/main/docs/lang/semantics-ssot.md) · [Lean proof and reproduction](https://github.com/kotoba-lang/amu/blob/96898e7a40442a0368e103fdfc4ab7fe7908f085/proofs/sir-i64-add/README.md)
+
+</En>
+
+<Ja>
+
+## ローカルLLMにKotobaを書いてもらう
+
+2026年12月12日、M1 Max・32 GB・macOS 26.4のMacで、既存のQwen3 0.6B（GGUF Q8_0）をCPUで1回動かした。最初に試したMLX用のキャッシュは重みの実体が欠けていたので、保存済みのGGUFを使った。名前空間と関数の形をプロンプトに入れ、`17` と `25` を足す式を埋めてもらった。`llama-completion` は0.7.0（build 11669、`620d2225c`）、AmuはmacOS ARM64の診断用コンパイラ。双方の入力ファイルを固定版のSHA-256と照合した。[モデルとハッシュ](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf) · [Amuバイナリのマニフェスト](https://github.com/kotoba-lang/amu/blob/d47f22cfc1a619b533b733566d0c9e87d1102f13/seed/bootstrap/aarch64-macos/root.json)
+
+</Ja>
+<En>
+
+## Asking a local LLM to write Kotoba
+
+On December 12, 2026, I ran a single CPU inference with a local Qwen3 0.6B GGUF Q8_0 on an M1 Max Mac with 32 GB of RAM and macOS 26.4. The first MLX cache I tried was missing the actual weights, so I used an existing GGUF file. The prompt supplied the namespace and function shape, then asked the model to fill in the sum of `17` and `25`. I used `llama-completion` 0.7.0 (build 11669, `620d2225c`) and Amu's macOS ARM64 diagnostic compiler. The model and compiler files matched the hashes at the pinned revisions. [Model and hash](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf) · [Amu binary manifest](https://github.com/kotoba-lang/amu/blob/d47f22cfc1a619b533b733566d0c9e87d1102f13/seed/bootstrap/aarch64-macos/root.json)
+
+</En>
+
+```bash
+model=/path/to/Qwen3-0.6B-Q8_0.gguf
+amu=/path/to/amu-full-root.macho
+prompt=$'<|im_start|>user\nWrite pure Kotoba source. Output exactly two forms and no Markdown or explanation. First form: (ns demo.local (:export [main])). Second form: (defn main [] :i64 EXPRESSION). Replace EXPRESSION with the prefix S-expression that adds 17 and 25, using only integer literals and the + operator. No I/O.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'
+llama-completion --model "$model" --device none --gpu-layers 0 \
+  --threads 2 --ctx-size 512 --n-predict 96 --temp 0 --seed 42 \
+  --no-conversation --no-display-prompt --color off --prompt "$prompt" \
+  > raw.kotoba 2> inference.log
+
+"$amu" check raw.kotoba 3<.
+sed 's/ \[end of text\]$//' raw.kotoba > generated.kotoba
+"$amu" check generated.kotoba 3<.
+```
+
+<Ja>
+
+最初に標準出力をそのまま渡すと、コマンドが末尾に付けた `[end of text]` の `[` で `E2003`、終了コード1になった。終了表示だけを除くと `ok`、終了コード0。式自体に手を入れる必要はなかった。今回確かめたのはAmuの検査までで、生成物の実行とAIUEOS上での統合動作は未確認だ。[llama.cppの終了表示の実装](https://github.com/ggml-org/llama.cpp/blob/620d2225c/tools/completion/completion.cpp#L838-L842)
+
+</Ja>
+<En>
+
+Passing stdout through verbatim gave `E2003` and exit code 1 at the opening bracket of the `[end of text]` marker emitted by the command. Removing that marker yielded `ok` and exit code 0. The expression itself needed no edits. This trial stopped at Amu's check. Execution of the generated program and an end-to-end AIUEOS run remain unverified. [Source of the end marker](https://github.com/ggml-org/llama.cpp/blob/620d2225c/tools/completion/completion.cpp#L838-L842)
+
+</En>
+
+```text
+(ns demo.local (:export [main]))
+
+(defn main [] :i64 (+ 17 25))
+```
+
+<Ja>
+
+## なぜ、コンパイラの先にAIUEOSを作るのか
+
+足し算なら、`42` が返れば答えを確かめられる。AIが書いた関数に「ファイルを一つ読んで」と頼んだときには、結果に加えて、どのファイルに触れたかも知りたい。ソースで読んだ定義と実際に走った定義を照合して、何を許したかまで振り返れる一台が欲しい。
+
+Kotobaで式と定義を表し、Amuで検査・変換する。Kototamaが計算、実行予算、結果の記録を扱うLisp VMの契約を定め、`grant` が許可を判断する。AIUEOSはその判断を適用するOSだ。Kotobaの型付き `eval` では、検査済みの定義をCIDで指定し、許された外部操作と残りの実行予算を確かめる設計を取る。これを計算機の側まで持っていく取り組みを進めている。[スタック構成](https://github.com/kotoba-lang/kotoba-lang/blob/main/docs/stack-architecture.md) · [型付きeval仕様](https://github.com/kotoba-lang/kotoba-lang/blob/main/lang/typed-eval.edn)
+
+公開ページで見られるのは、QEMUのデスクトップ開発候補でアプリを選んでウィンドウを開く記録だ。配布の診断イメージは別の混成ビルドで、GitHubにはKotobaから生成したローダーとカーネルの起動検証経路もある。起動証拠はQEMU/OVMFの範囲で、実機起動、統合デバッグ、動いたままのシステム変更は今後の検証課題だ。[AIUEOS公式ページ](https://www.kotoba-lang.org/ja/aiueos/) · [AIUEOSのソース](https://github.com/kotoba-lang/aiueos)
+
+AIが書いた `(+ 17 25)` の `25` を、自分で `26` に直して動かす。次に、変えた式がどう検査され、どの定義として動いたかをたどる。AIも書くLispで、人間が読み、直し、その結果を確かめる楽しさを持ち続けたい。
+
+## 補足　生成コードの実行時間
+
+2026年10月15日、Apple M4 Mac mini 1台で開発版Amu m93のEmbench IoT 19課題を、Apple Clang 17.0.0の `-O2` でビルドした元のC版と比べた。反復あたりの実行時間比の幾何平均は **0.7999倍**。課題ごとの採用計測は1回で、アルゴリズム置換や、Kotoba側だけが使ったAArch64のSHA命令を含む。探索的な測定で、固定パッケージのオフライン検証で生の記録から比率を再計算できる。[測定条件と監査](https://kotoba-lang.org/blog/embench-c-parity-20261015/) · [再現パッケージ](https://github.com/kotoba-lang/amu/tree/72e59fa97288f8fd881bd014b65a66ae35a3d03d/bench/embench/reproduce-20261015)
+
+</Ja>
+<En>
+
+## Why build AIUEOS beyond the compiler?
+
+For addition, I can check the answer by looking for `42`. If I ask an AI-written function to read one file, I also want to know which file the function touched. I want a machine where I can check that the definition I read is the one that ran and look up what it was allowed to do.
+
+Kotoba represents expressions and definitions. Amu checks and compiles them. Kototama defines the Lisp VM contract for computation, budgets, and execution records. `grant` makes permission decisions, and AIUEOS is an operating system that enforces them. In Kotoba's typed `eval` design, a CID names a checked definition, and evaluation is subject to the admitted external operations and remaining budget. I want to follow those facts all the way into the machine. [Stack architecture](https://github.com/kotoba-lang/kotoba-lang/blob/main/docs/stack-architecture.md) · [Typed eval specification](https://github.com/kotoba-lang/kotoba-lang/blob/main/lang/typed-eval.edn)
+
+The public desktop recording shows selecting an app and opening a window in a development candidate running on QEMU. The downloadable diagnostic image is a separate hybrid build, and GitHub describes a boot verification path with a loader and kernel generated from Kotoba. Boot evidence is scoped to QEMU/OVMF. Physical boot, integrated debugging, and changing the live system remain to be verified. [AIUEOS public demo](https://www.kotoba-lang.org/aiueos/) · [AIUEOS source](https://github.com/kotoba-lang/aiueos)
+
+I want to change the `25` in the AI's `(+ 17 25)` to `26`, run it, and follow how the edited expression was checked and which definition ran. In a Lisp that AI can write, I want to keep the human pleasure of reading a program, changing it, and seeing what the change did.
+
+## A note on generated-code performance
+
+On October 15, 2026, a single Apple M4 Mac mini compared 19 Embench IoT ports compiled with Amu development snapshot m93 with the original C compiled by Apple Clang 17.0.0 at `-O2`. The geometric mean of the normalized execution-time ratios was **0.7999×**. The run used one accepted sample per workload, included algorithm substitutions, and used AArch64 SHA instructions on the Kotoba side only. It was exploratory. The pinned offline package can recalculate the ratio from the recorded data. [Method and audit](https://kotoba-lang.org/blog/embench-c-parity-20261015/) · [Reproduction package](https://github.com/kotoba-lang/amu/tree/72e59fa97288f8fd881bd014b65a66ae35a3d03d/bench/embench/reproduce-20261015)
+
+</En>
+
+```bash
+python3 bench/embench/reproduce-20261015/a_offline.py --round rounds/m93-20261015.json
+```

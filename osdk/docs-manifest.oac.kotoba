@@ -1,0 +1,66 @@
+; Markdown Documentation OaC Manifest for com-junkawasaki/webmaster
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology com.junkawasaki.webmasterastrosite.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "com-junkawasaki/webmaster")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 9)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 4796)
+    (:md/sha256 "4e99e5cc4699d006a59dfc29cecbdac4659c01087b742502e64fb09472284725"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 5695)
+    (:md/sha256 "01c631ec89ed89507b32657120c9c6c909becdc2bf6ad64a44566f65fdcdde93"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "apps/astro/README.md")
+    (:md/role :readme)
+    (:md/bytes 879)
+    (:md/sha256 "0d4b78ead6c779714e4169d857e78ae139bc9c9b6cc26227cda931cd92ba0fe4"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/computable-ripo-review.md")
+    (:md/role :doc)
+    (:md/bytes 14602)
+    (:md/sha256 "0599000a2030f6f66c59e702173ac24eb563a08730735967c9f11f21006383c7"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/future-research-meaning-as-flavor.md")
+    (:md/role :doc)
+    (:md/bytes 2029)
+    (:md/sha256 "1a720c3b8d39d41f8b907743972ca1f51bd1cf1c8cb87c17d88378a1767b65a6"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "docs/future-research-nonseparation-and-olfaction.md")
+    (:md/role :doc)
+    (:md/bytes 2591)
+    (:md/sha256 "2f96e35ad4beaed4120a0dfd3ffae7e274a2848da8cf06498eec0b4d0ae9dd71"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "docs/inside-llm-learning-review.md")
+    (:md/role :doc)
+    (:md/bytes 5231)
+    (:md/sha256 "a4a2c97a467239ba6322b24d8fa7190bf469cf2160ca51af0713d4d623f57b51"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "docs/online-jung-doctoral-plan.md")
+    (:md/role :doc)
+    (:md/bytes 21011)
+    (:md/sha256 "b9a1be14f4059cea39a4b1104c0d14099e906b979291d048bf69cc70afd072fa"))
+
+  (instance :gov/DocumentationArtifact :md/doc-9
+    (:md/path "docs/research-policy.md")
+    (:md/role :doc)
+    (:md/bytes 9190)
+    (:md/sha256 "44e498bd9d01eaf686603b6a526c50f1adb7be2493b54c34e97f95d93fcbc62e"))
+
+)

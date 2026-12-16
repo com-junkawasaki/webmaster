@@ -1,0 +1,136 @@
+; Pure Kotoba S-form Companion Ontology for com-junkawasaki/webmaster
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology com.junkawasaki.webmasterastrosite.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
+  (:authority "com-junkawasaki/webmaster")
+  (:iri-base "https://itonami.cloud/ns/webmaster-astro-site#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
+
+  (class :webmaster-astro-site/ContentPost
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :webmaster-astro-site/entityId)
+    (:required [:webmaster-astro-site/entityId :webmaster-astro-site/slug :webmaster-astro-site/title :webmaster-astro-site/locale :webmaster-astro-site/publishedAt :webmaster-astro-site/draft :webmaster-astro-site/wordCount])
+    (:invariant "A ContentPost with draft=true must not be reachable via any public route.")
+    (:meaning "Governs the state transitions of a ContentPost from draft to published."))
+
+  (class :webmaster-astro-site/LocaleDefinition
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :webmaster-astro-site/entityId)
+    (:required [:webmaster-astro-site/entityId :webmaster-astro-site/localeCode :webmaster-astro-site/displayName :webmaster-astro-site/isDefault :webmaster-astro-site/messageCount :webmaster-astro-site/lastSyncedAt])
+    (:invariant "For every LocaleDefinition, the count of ContentPosts with that locale equals the total post count.")
+    (:meaning "Ensures every ContentPost has a corresponding entry in each registered LocaleDefinition."))
+
+  (class :webmaster-astro-site/DeploymentPipeline
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :webmaster-astro-site/entityId)
+    (:required [:webmaster-astro-site/entityId :webmaster-astro-site/workflowName :webmaster-astro-site/targetBranch :webmaster-astro-site/lastRunAt :webmaster-astro-site/isHealthy :webmaster-astro-site/buildDurationSeconds])
+    (:invariant "An artifact with isGenerated=true must have a corresponding generation script in the repository.")
+    (:meaning "Tracks the origin and generation method of each ResearchArtifact."))
+
+  (class :webmaster-astro-site/ResearchArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :webmaster-astro-site/entityId)
+    (:required [:webmaster-astro-site/entityId :webmaster-astro-site/artifactType :webmaster-astro-site/filePath :webmaster-astro-site/fileSizeBytes :webmaster-astro-site/isGenerated])
+    (:invariant "A SiteComponent with isLocalized=false must not contain any locale-specific string literals.")
+    (:meaning "Defines which SiteComponents are permitted to contain hardcoded locale strings."))
+
+  (class :webmaster-astro-site/SiteComponent
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :webmaster-astro-site/entityId)
+    (:required [:webmaster-astro-site/entityId :webmaster-astro-site/componentName :webmaster-astro-site/componentType :webmaster-astro-site/sourceLanguage :webmaster-astro-site/isLocalized :webmaster-astro-site/lastModifiedAt])
+    (:invariant "A DeploymentPipeline with isHealthy=false must block any trigger-deployment action.")
+    (:meaning "Prevents deployment when the pipeline is unhealthy."))
+
+  (class :webmaster-astro-site/MonorepoPackage
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :webmaster-astro-site/entityId)
+    (:required [:webmaster-astro-site/entityId :webmaster-astro-site/packageName :webmaster-astro-site/packageVersion :webmaster-astro-site/dependencyCount :webmaster-astro-site/isWorkspaceRoot :webmaster-astro-site/lastVersionBumpAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A pnpm workspace package within the monorepo (e.g. apps/astro)."))
+
+  (relation :webmaster-astro-site/postHasResearchArtifact
+    (:from :webmaster-astro-site/ContentPost)
+    (:to :webmaster-astro-site/ResearchArtifact)
+    (:foreign-key :webmaster-astro-site/entityId))
+
+  (relation :webmaster-astro-site/postBelongsToLocale
+    (:from :webmaster-astro-site/ContentPost)
+    (:to :webmaster-astro-site/LocaleDefinition)
+    (:foreign-key :webmaster-astro-site/entityId))
+
+  (relation :webmaster-astro-site/localeRendersComponent
+    (:from :webmaster-astro-site/LocaleDefinition)
+    (:to :webmaster-astro-site/SiteComponent)
+    (:foreign-key :webmaster-astro-site/entityId))
+
+  (relation :webmaster-astro-site/deploymentBuildsPackage
+    (:from :webmaster-astro-site/DeploymentPipeline)
+    (:to :webmaster-astro-site/MonorepoPackage)
+    (:foreign-key :webmaster-astro-site/entityId))
+
+  (relation :webmaster-astro-site/packageContainsComponent
+    (:from :webmaster-astro-site/MonorepoPackage)
+    (:to :webmaster-astro-site/SiteComponent)
+    (:foreign-key :webmaster-astro-site/entityId))
+
+  (cross-relation :webmaster-astro-site/webmasterAstroSiteToRepositoryAnchor
+    (:from :webmaster-astro-site/ContentPost)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :webmaster-astro-site/repositoryAnchorId))
+
+  (cross-relation :webmaster-astro-site/webmasterAstroSiteToCanonicalParent
+    (:from :webmaster-astro-site/ContentPost)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :webmaster-astro-site/canonicalTargetId))
+
+  (action :webmaster-astro-site/publish-post
+    (:target :webmaster-astro-site/ContentPost)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a draft post as published and triggers locale validation."))
+
+  (action :webmaster-astro-site/sync-locale-messages
+    (:target :webmaster-astro-site/LocaleDefinition)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Re-syncs the MF2 message catalog for the given locale from source files."))
+
+  (action :webmaster-astro-site/trigger-deployment
+    (:target :webmaster-astro-site/DeploymentPipeline)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Dispatches the GitHub Actions workflow to build and publish to gh-pages."))
+
+  (action :webmaster-astro-site/register-research-artifact
+    (:target :webmaster-astro-site/ResearchArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new research asset and links it to the appropriate content post."))
+
+  (action :webmaster-astro-site/audit-component-localization
+    (:target :webmaster-astro-site/SiteComponent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Checks whether a component has proper i18n coverage across all registered locales."))
+
+)

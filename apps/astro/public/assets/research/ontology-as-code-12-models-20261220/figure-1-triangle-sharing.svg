@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" aria-labelledby="title desc">
+  <title id="title">ETG and ATG triangle sharing cost</title>
+  <desc id="desc">A single shared bit among three vertices of a unit equilateral triangle costs half the perimeter, 1.5. Three separate pairwise binary wires cost 3.0. Copying a label to a point inside the convex hull costs no additional price.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .title { font: 700 21px system-ui, sans-serif; fill: #0f172a; }
+    .label { font: 600 15px system-ui, sans-serif; fill: #0f172a; }
+    .small { font: 13px system-ui, sans-serif; fill: #475569; }
+    .node { fill: #0f766e; stroke: #0f172a; stroke-width: 2; }
+    .wire { stroke: #0f766e; stroke-width: 5; fill: none; }
+    .price { font: 700 19px system-ui, sans-serif; fill: #0f766e; }
+    .ghost { fill: #f59e0b; stroke: #92400e; stroke-width: 2; }
+    .copy { stroke: #92400e; stroke-width: 3; stroke-dasharray: 7 5; fill: none; }
+  </style>
+  <rect class="bg" width="960" height="420"/>
+  <text class="title" x="30" y="38">Sharing one bit: wire price vs. triangle price</text>
+
+  <rect class="panel" x="30" y="65" width="210" height="315" rx="14"/>
+  <text class="label" x="45" y="98">One shared bit</text>
+  <polygon points="135,145 70,300 200,300" fill="#ccfbf1" stroke="#0f766e" stroke-width="4"/>
+  <circle class="node" cx="135" cy="145" r="9"/><circle class="node" cx="70" cy="300" r="9"/><circle class="node" cx="200" cy="300" r="9"/>
+  <text class="small" x="135" y="130" text-anchor="middle">w</text><text class="small" x="55" y="325" text-anchor="middle">x</text><text class="small" x="215" y="325" text-anchor="middle">y</text>
+  <text class="small" x="135" y="230" text-anchor="middle">P = 3</text>
+  <text class="price" x="135" y="356" text-anchor="middle">P/2 = 1.5</text>
+
+  <rect class="panel" x="255" y="65" width="230" height="315" rx="14"/>
+  <text class="label" x="270" y="98">Three binary wires</text>
+  <polygon points="370,145 305,300 435,300" fill="none" stroke="#0f766e" stroke-width="5"/>
+  <circle class="node" cx="370" cy="145" r="9"/><circle class="node" cx="305" cy="300" r="9"/><circle class="node" cx="435" cy="300" r="9"/>
+  <text class="small" x="370" y="130" text-anchor="middle">w</text><text class="small" x="290" y="325" text-anchor="middle">x</text><text class="small" x="450" y="325" text-anchor="middle">y</text>
+  <text class="small" x="370" y="230" text-anchor="middle">1 + 1 + 1</text>
+  <text class="price" x="370" y="356" text-anchor="middle">total = 3.0</text>
+
+  <rect class="panel" x="500" y="65" width="200" height="315" rx="14"/>
+  <text class="label" x="515" y="98">Copy on segment</text>
+  <line class="wire" x1="535" y1="235" x2="665" y2="235"/>
+  <circle class="node" cx="535" cy="235" r="9"/><circle class="node" cx="665" cy="235" r="9"/>
+  <path class="copy" d="M590 235 C605 180 630 180 645 235"/>
+  <circle class="ghost" cx="590" cy="235" r="9"/>
+  <text class="small" x="600" y="275" text-anchor="middle">z in conv(x,y)</text>
+  <text class="price" x="600" y="356" text-anchor="middle">+0</text>
+
+  <rect class="panel" x="715" y="65" width="215" height="315" rx="14"/>
+  <text class="label" x="730" y="98">What changed?</text>
+  <text class="small" x="730" y="145">Shared index: 1.5</text>
+  <text class="small" x="730" y="180">Pairwise wires: 3.0</text>
+  <text class="price" x="730" y="225">2×</text>
+  <text class="small" x="730" y="275">Collinear copy adds 0</text>
+  <text class="small" x="730" y="310">because convex hull and</text>
+  <text class="small" x="730" y="333">mean width are unchanged.</text>
+
+  <text class="small" x="30" y="406">Sources: openai/math Families 379 and 382, Euclidean tensor geometry Theorem 1.1 and Proposition 5.2. Schematic, not a benchmark.</text>
+</svg>

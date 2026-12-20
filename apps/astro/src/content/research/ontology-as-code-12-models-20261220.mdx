@@ -1,0 +1,234 @@
+---
+title:
+  ja: "Ontology-as-Code とアクション・セキュリティの12モデル — 関係・証拠・分散計算の比較設計"
+  en: "Ontology-as-Code and Action Security Across Twelve Models — A Comparative Design for Relations, Evidence, and Distributed Computation"
+excerpt:
+  ja: "Kotoba OaC、Palantir Foundry OaC、W3C Semantic Web、LinkML、TypeDB、Fluree、Inc、証明比較器、テンソル圏、ペトリネット、余代数、ETG/ATGを比較し、自己拡張とセキュリティの6つの構造的未完成を明示する研究設計。"
+  en: "A research design comparing Kotoba OaC, Palantir Foundry OaC, W3C Semantic Web, LinkML, TypeDB, Fluree, Inc, proof-carrying comparison, tensor categories, Petri nets, coalgebra, and ETG/ATG, including six structural gaps in a self-expansion security model."
+topic:
+  ja: "オントロジー・アクション・分散計算・セキュリティ"
+  en: "Ontology, action, distributed computation, and security"
+date: "2026-12-20"
+locales: ["en", "ja"]
+---
+
+import Ja from '../../components/i18n/Ja.astro';
+import En from '../../components/i18n/En.astro';
+
+<Ja>
+
+**研究設計／比較分析（`:proposed`）。** 本稿は完成した証明、実装の一般化、性能ベンチマークではない。哲学的解釈、数学的証明、既存の経験的観測、ソフトウェア設計、本稿の設計判断を分けて記述する。12モデルを同じ尺度に押し込むこと、あるいはモデル間の対応を同一性とみなすことはしない。
+
+## 1. 問いと範囲
+
+オントロジーをコードとして記述するとき、何を原始的な単位にするかによって、実行できること、監査できること、証明できること、分散環境で計算できることが変わる。本稿では、実務・標準の6モデルと、関係数学・証明比較・計算モデルから派生する6モデルを比較する。
+
+### 実務・標準の6モデル
+
+1. **Kotoba OaC（`kotoba/oac/v1`）.** 純粋な Kotoba S式を正本とし、20個の閉じた宣言ヘッド、9種類の相互排他的な型付き CID、L0/L1の失敗時拒否検査を持つ。`claim`、`decision-record`、`spec-document` は宣言として扱い、外部形式への射影には `:loss-declaration` を要求する。仕様は2026-12-16に `:accepted`。`perform`／`handle` の `:scenario`／`:replay`、`:kinetic-check`、D6 query、L2 Derivation runtime、L3 Lean 4連携は、提案または部分実装の境界を明示する。 [仕様](https://github.com/kotoba-lang/kotoba-lang/blob/9781e97b37d230a193756dbf142e8ea29881a206/lang/specs/ontology-as-code.kotoba) · [語彙](https://github.com/kotoba-lang/kotoba-lang/blob/9781e97b37d230a193756dbf142e8ea29881a206/lang/ontology-as-code.kotoba)
+2. **Palantir Foundry OaC（`@osdk/maker`）.** TypeScriptで `defineObject`、`defineLink`、`defineAction` を定義し、主キーを持つ可変エンティティを扱う。関数は外部のTypeScript／Pythonで実装され、Marketplaceでは `SEMANTIC_FUNCTION_LOCATOR` が関数を指す。権限はDynamic SecurityとMarkingsを中心に集約され、アクションには `$validateOnly` と `$returnEdits` がある。Scenarios（Beta）とAutomationsを持つ。既知の境界として、関数ベースのバッチは20、OSDK読み出しは100,000オブジェクトという制約がある。 [OSDK](https://www.palantir.com/docs/foundry/ontology-sdk/overview/) · [Actions](https://www.palantir.com/docs/foundry/ontology-sdk/actions-overview/)
+3. **W3C Semantic Web（OWL 2 + SHACL / SHACL-AF）.** OWL 2は開世界仮定で推論し、SHACLは閉世界仮定で検証する。SHACL-AFの `sh:rule` は派生規則を表す。IRIは分散識別子で、n項関係は再化（reification）で表す。 [OWL 2](https://www.w3.org/TR/owl2-overview/) · [SHACL](https://www.w3.org/TR/shacl/)
+4. **LinkML.** YAMLのメタモデルからJSON Schema、Pydantic、SQL、TypeScript、Go、Rust、OWL、SHACL、TypeDBなど複数のターゲットを生成する。 [LinkML](https://linkml.io/linkml/)
+5. **TypeDB 3.0（TypeQL 3.0）.** PERAモデルを採り、n項関係と `relates`／`plays` のロールを第一級に扱う。関数が旧来の規則を置き換え、`SCHEMA`、`WRITE`、`READ` のトランザクションを分ける。 [TypeDB](https://typedb.com/docs/)
+6. **Fluree v3.** 署名付きJSON-LD/RDFの不変台帳を持ち、Time TravelとBranching／Mergingを提供する。クロス台帳のSHACL（`f:GraphRef`）と宣言的ポリシー（`f:allow`／`f:query`／`f:required`、v2 SmartFunctionsを置換）を持つ。 [Fluree](https://docs.flur.ee/)
+
+### 関係数学と証明から派生する6モデル
+
+7. **Inc — Theory of Incidence.** 境界を `(i, role, sign ∈ {-1,0,+1}, mult ≥ 1)` のリストとして持ち、`well_founded` で直接の自己参照を除外する。`approxBisim` による商を `I/≈` とし、三項の `resonance i j k` を `selectedMode`／`glue` より広い原始関係とする。`AssociativeResonanceSpec` は再結合可能性を定義し、`QuotientResonanceCongruent` は三項関係が商で厳密に降下できるかどうかを述べる。保存と反映は明示仮定の下で証明される。 [Inc 1bb368d](https://github.com/com-junkawasaki/inc/tree/1bb368dc35827133cf42f7e4191f41cbfc754b1f) · [関係数学](https://junkawasaki.com/en/posts/foundations-of-relational-mathematics/)
+8. **Proof-Carrying／Comparator（`openai/math`）.** `lean/ComparatorChallenges/*.json` は `challenge_module`、`solution_module`、`permitted_axioms` を明示する。既定の許容公理は `propext`、`Quot.sound`、`Classical.choice`。`comparator`、`landrun`、`lean4export` を併用し、証明の依存公理を外側から検査する。2026-12-19時点のカタログは756原稿・381ファミリで、トップレベル結果の約42%がLean 4化され、残り約58%は未形式化である。 [カタログ](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2) · [Comparator](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/ComparatorChallenges/README.md)
+9. **対称モノイダル圏・ストリング図・オペラド・テンソルネットワーク.** ワイヤと箱を `∘` と `⊗` で合成する。極性、重複度、結合則は圏の構造に組み込まれ、ロール辞書を別に持たない。
+10. **ペトリネット／化学反応ネットワーク.** `openai/math` Family 149は弱可逆な質量作用系の有界性と持続性を扱う。化学量論的重複度は `2A + B -> C` のように書かれ、線形トークン保存則と、素なプレース上の真の非同期並行性を表す。 [Family 149](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/149.md)
+11. **余代数・双模倣・証人付き選択ゲーム.** `X -> F(X)` の余代数と双模倣を扱う。Family 243は「数を数える無選択多項式時間がPを捉えないこと」と「証人付き対称選択が厳密に強いこと」を示す。Family 104は平均利得・確率・パリティゲーム、Family 129は双方向オートマトンを扱う。 [Family 243](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/243.md) · [Family 104](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/104.md) · [Family 129](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/129.md)
+12. **算術テンソル幾何（ATG）とユークリッドテンソル幾何（ETG）.** Family 379のETG Theorem 1.1は、ユークリッド空間に置いた添字の共有費用を、凸包の正規化平均幅として与える。単位正三角形の周長 `P=3` では、単一の共有ビット `Delta_{x,y,w}(2)` のスペクトル価格は `P/2 = 1.5` に対し、3本の二値ワイヤは `P = 3.0` で2倍である。Proposition 5.2の複製則と Theorem 1.1の平均幅則から、既に共有されたラベルを凸包内の点へ複製しても追加価格は `+0` となる。Strassenの漸近スペクトル公理と整合する。Family 382のATGでは、`Y^{⊗n} = Z_n + G_n + L_n` と分解し、`G_n` の成分を `2^{q_n}Z` に属する整数倍、`L_n` を相対ユークリッド誤差が0へ向かう項、`Z_n` を分母が高々 `2^{b_n}` の有理近似とし、`b_n/q_n -> 0` を仮定しても、ワイヤ費用が `>= n*w - o(n)` であることを示す。 [Family 379](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/379.md) · [Family 382](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/382.md) · [ETG Theorem 1.1](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/ew.tex)
+
+**Lean検証の境界を明示する。** ETGの平均幅定理は `SpectralFlatLaw.lean#L98-L104` に対応する。一方、Family 385の `lean/docs/385.md` は、Beal予想のLean証明が別の経路を取るとし、同ファミリの残り3本の主結果をカバーしないと明記している。 [SpectralFlatLaw.lean](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/LinearAlgebra/SpectralBooks/SpectralFlatLaw.lean#L98-L104) · [385.md](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/385.md)
+
+![ETGとATGの三角形共有費用。単一共有ビットは1.5、3本の二値ワイヤは3.0、線分上の複製は追加費用0。](/assets/research/ontology-as-code-12-models-20261220/figure-1-triangle-sharing.svg)
+
+## 2. Kotobaの「n項関係／第一級ロール」を再検討する
+
+Kotobaの台帳側仕様 `lang/incidence.edn` は、`:roles` を `[:non-empty-set :typed-ref]`、つまり空でない型付き参照の集合とし、`:incidence/roles` を順序非依存としている。これは監査可能な関係記録として明確だが、すべての計算的関係をそのまま置き換える原始的単位ではない。 [incidence.edn](https://github.com/kotoba-lang/kotoba-lang/blob/9781e97b37d230a193756dbf142e8ea29881a206/lang/incidence.edn)
+
+二項リンクへ平坦化すると、三角関係の共有費用が `1.5` から `3.0` へ増える。つまり、同じ三者の関係を保持しても、計算的表現の費用が2倍になる場合がある。逆に、ロール付きの非順序集合だけでは、符号、重複度、配置、商への降下、証人付き選択を区別できない。順序がないことは、対称性を壊す選択や三項関係の結合性を自動で提供しない。
+
+**均衡した評価.** Kotobaのn項 incidenceは、説明責任、来歴、提案・承認・執行の監査記録、およびロール付き参照を保つ用途に適している。しかし、資源保存則、合成代数、商余代数の合同性、対称性を破る選択、証明検査済みTCB、複数地点の計量費用下界を単独で与える万能原始単位としては不十分である。
+
+## 3. 二つの定性的な位置軸
+
+以下は点数化されたベンチマークではない。
+
+**通常のセキュリティ軸.** 認証・IAM、ポリシー、ケーパビリティ交差、証明／TCB隔離、非IAM単調性を評価する。
+
+**分散計算効率軸.** 合意なしのマージ（`consensus: false`）、真の非同期並行性、テンソル縮約、通信下界を評価する。比較対象には、Palantirのバッチ20／OSDK 100,000読み出し、中央集権的ACID、重い記述論理推論、オフラインのLeanコンパイルが含まれる。
+
+![12モデルの定性的位置づけ。Kotoba OaCのacceptedな核とproposedなL2/L3・分散部分を区別する。](/assets/research/ontology-as-code-12-models-20261220/figure-2-positioning-map.svg)
+
+## 4. 自己―他者の非分離と霊性の境界のもとでセキュリティを再評価する
+
+この節は既存の公開論考に接続する。哲学的解釈を形式証明や実装済み保証へ読み替えない。日本語版が存在しない英語論考は、日本語記事から英語原文へリンクする。
+
+- **愛は自己拡張である。** 自己の境界は関係によって変わるが、意識的な境界と他者の拒否を消去しない。 [愛は自己拡張である](/ja/posts/love-is-self/)
+- **霊性は情報である。** 2026-10-31の訂正に従えば、これは提案された統計モデルであり、実験的に確立した物理場ではない。 [霊性は情報である](/ja/posts/spirit-is-information/)
+- **信頼は点数ではない。** §5は「追放なきウェブにも強い封じ込めが必要」、§6は「プライバシーは移行的だが、機密性はなお必要」と述べる。 [A Web That Never Forgets](/en/posts/trust-is-not-a-score/)
+- **関係哲学。** §6–§7は、非分離が同意・拒否を省略しないことを明示する。 [Freedom Is Enlightenment](/en/posts/foundations-of-relational-philosophy/)
+- **関係情報過程存在論。** §1の渦、§3の5種の境界、§6の「比較は同一性ではない」、§8の具体的責任を参照する。 [Relational Informational Process Ontology](/en/posts/foundations-of-relational-informational-process-ontology/)
+- **Amuはsecurity first。** 型・副作用・権限の規則を速度より先に守る。 [Amuはsecurity first](/ja/posts/why-amu-is-security-first/)
+- **孤人。** 個人を孤立した実体とせず、関係の中の固い部分として捉える。 [Individual の日本語訳は「孤人」である](/ja/posts/individual-is-kojin/)
+
+### オーナー提案のセキュリティ核
+
+- **意識的自己拡張**
+- **心理的安全性**
+- **範囲を限定し撤回可能な委任・委任状（mandate）**
+
+反セキュリティは、望まない外部介入、病理的依存・ロックイン、一方的な境界侵害である。
+
+### このセキュリティモデル自体の6つの構造的未完成
+
+1. **境界のパラドックス.** 自己拡張は侵入と区別できない場合がある。他者の拒否と同意を外部公理として明示しなければならない。
+2. **健全な相互依存と病理的依存.** 内部からは判別できない。出口費用、可逆性、保持されたルートアクセスで評価する必要がある。
+3. **形而上学的な「私的」の不在と心理的安全性のパラドックス.** 告白、医療、鍵、未完成の思考、再出発には、機密性の入口ゲートが必要である。
+4. **敵対的アクターに対する即時の封じ込め.** 能力を撤回する。人間を分類・排除するのではなく、行為の権限を止める。
+5. **推移的委任と不透明な依存.** モデル重みやサブエージェント連鎖に対して、減衰、期限、撤回、5方向の交差（委任・方針・資源・目的・時間）を要求する。
+6. **非可測性と「善意の権威」の反転.** 安全規範が垂直的トポロジーへ反転しうる。規則を改訂可能に保ち、比較を同一性とみなさない。
+
+![通常のIAM・TCBから非分離・反依存・再出発へ移るセキュリティ基準。](/assets/research/ontology-as-code-12-models-20261220/figure-3-security-shift.svg)
+
+### 12モデルの再評価
+
+| モデル | 非分離・反依存・再出発のもとでの定性的変化 |
+| --- | --- |
+| Kotoba OaC | 名前付きの未完成（L2/L3、分散）を保ちつつ、監査・委任・撤回の構造に最も整合する。万能原始単位ではない。 |
+| Palantir Foundry OaC | 中央集権的依存、可変主キー、Dynamic Securityの集中により、心理的安全性と反ロックインの観点で低下する。 |
+| W3C OWL 2 + SHACL | 分散IRIと標準化により反ロックインでは上昇するが、同意・封じ込めについては空である。 |
+| LinkML | 複数ターゲット生成と可搬性で上昇するが、同意・封じ込めについては空である。 |
+| TypeDB 3.0 | ロール付きn項関係は強いが、中央集権的依存で低下する。 |
+| Fluree v3 | 不変性と来歴は強い一方、心理的安全性・再出発と不変台帳の緊張がある。 |
+| Inc | 非分離の境界、商、保存／反映の条件を明示し、未完成のまま最も整合する。 |
+| Proof-Carrying Comparator | 公理依存を露出する点で強いが、人間的同意・封じ込めを扱わない。 |
+| 対称モノイダル圏／テンソル | 合成と対称性の代数に強いが、同意・責任の辞書を持たない。 |
+| ペトリネット／CRN | 資源保存と並行性に強いが、規範・同意を表現しない。 |
+| 余代数／証人付き選択 | 観測同値、選択、ゲームを扱うが、セキュリティ規範は外付けになる。 |
+| ETG／ATG | 通信・テンソル費用の下界に強いが、関係の意味論や同意を扱わない。 |
+
+## 5. 併走する発表
+
+Kotobaの立場からの併走稿は [kotoba-lang.org の研究稿](https://kotoba-lang.org/research/ontology-as-code-12-models-20261220/)（日本語は [こちら](https://kotoba-lang.org/ja/research/ontology-as-code-12-models-20261220/)）にある。2026-12-20時点では公開作業中の参照であり、デプロイ完了後にライブとする。
+
+## 6. 検証の限界
+
+- Leanスイート（Inc、`openai/math`、ETG、385）とLaTeX PDFはローカルで再実行していない。
+- 統一ランタイムや分散ベンチマークは測定していない。
+- 12モデルの位置づけは定性的な比較設計であり、点数や順位ではない。
+- 本研究のセキュリティ核は提案であり、完成した証明・実装・運用実績ではない。
+
+</Ja>
+
+<En>
+
+**Research design / comparative analysis (`:proposed`).** This paper is not a completed proof, a generalized implementation, or a performance benchmark. It separates philosophical interpretation, mathematical proof, existing empirical observation, software design, and the design judgments made here. It does not force twelve models onto one scale or treat correspondence between models as identity.
+
+## 1. Question and scope
+
+When an ontology is written as code, the choice of primitive determines what can be executed, audited, proved, and computed across a distributed system. This paper compares six practical or standards-based models with six models derived from relational mathematics, proof comparison, and computation.
+
+### Six practical and standards-based models
+
+1. **Kotoba OaC (`kotoba/oac/v1`).** Pure Kotoba S-forms are canonical, with 20 closed declaration heads, 9 mutually exclusive typed CIDs, and fail-closed L0/L1 checks. `claim`, `decision-record`, and `spec-document` are declarations. Projections into external formats must carry an explicit `:loss-declaration`. The specification became `:accepted` on 2026-12-16. The `:scenario`/`:replay` interpretations of `perform`/`handle`, `:kinetic-check`, D6 query, the L2 Derivation runtime, and L3 Lean 4 linkage are marked as proposed or partial. [Specification](https://github.com/kotoba-lang/kotoba-lang/blob/9781e97b37d230a193756dbf142e8ea29881a206/lang/specs/ontology-as-code.kotoba) · [Vocabulary](https://github.com/kotoba-lang/kotoba-lang/blob/9781e97b37d230a193756dbf142e8ea29881a206/lang/ontology-as-code.kotoba)
+2. **Palantir Foundry OaC (`@osdk/maker`).** Objects, links, and actions are declared in TypeScript through `defineObject`, `defineLink`, and `defineAction`, over mutable entities identified by primary keys. Functions are implemented in external TypeScript or Python, and Marketplace identifies them with `SEMANTIC_FUNCTION_LOCATOR`. Dynamic Security and Markings centralize access decisions. Actions expose `$validateOnly` and `$returnEdits`; Scenarios are Beta and Automations are available. Known limits include 20 objects for function-backed batches and 100,000 objects for OSDK reads. [OSDK](https://www.palantir.com/docs/foundry/ontology-sdk/overview/) · [Actions](https://www.palantir.com/docs/foundry/ontology-sdk/actions-overview/)
+3. **W3C Semantic Web (OWL 2 + SHACL / SHACL-AF).** OWL 2 reasons under the open-world assumption, while SHACL validates under the closed-world assumption. `sh:rule` in SHACL-AF expresses derived rules. IRIs provide distributed identifiers, and n-ary relations are represented through reification. [OWL 2](https://www.w3.org/TR/owl2-overview/) · [SHACL](https://www.w3.org/TR/shacl/)
+4. **LinkML.** A YAML metamodel generates multiple targets, including JSON Schema, Pydantic, SQL, TypeScript, Go, Rust, OWL, SHACL, and TypeDB. [LinkML](https://linkml.io/linkml/)
+5. **TypeDB 3.0 (TypeQL 3.0).** The PERA model makes n-ary relations and `relates`/`plays` roles first-class. Functions replace legacy rules, and `SCHEMA`, `WRITE`, and `READ` transactions are separated. [TypeDB](https://typedb.com/docs/)
+6. **Fluree v3.** An immutable signed JSON-LD/RDF ledger provides Time Travel and Branching/Merging. Cross-ledger SHACL uses `f:GraphRef`, and declarative `f:Policy` with `f:allow`/`f:query`/`f:required` replaces v2 SmartFunctions. [Fluree](https://docs.flur.ee/)
+
+### Six models derived from relational mathematics and proof
+
+7. **Inc — Theory of Incidence.** A boundary is a list of `(i, role, sign ∈ {-1,0,+1}, mult ≥ 1)` entries, and `well_founded` excludes direct self-reference. `approxBisim` forms the quotient `I/≈`, while ternary `resonance i j k` is broader than the computable `selectedMode`/`glue`. `AssociativeResonanceSpec` states reassociation, and `QuotientResonanceCongruent` states whether ternary resonance descends exactly to the quotient. Preservation and reflection are proved under explicit hypotheses. [Inc 1bb368d](https://github.com/com-junkawasaki/inc/tree/1bb368dc35827133cf42f7e4191f41cbfc754b1f) · [Relational mathematics](https://junkawasaki.com/en/posts/foundations-of-relational-mathematics/)
+8. **Proof-Carrying / Comparator (`openai/math`).** `lean/ComparatorChallenges/*.json` names `challenge_module`, `solution_module`, and `permitted_axioms`. The default permitted axioms are `propext`, `Quot.sound`, and `Classical.choice`. `comparator`, `landrun`, and `lean4export` check axiom dependencies externally. As of December 19, 2026, the catalogue contains 756 manuscripts in 381 families; about 42% of top-line results are Lean 4 formalized and about 58% are unformalized. [Catalogue](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2) · [Comparator](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/ComparatorChallenges/README.md)
+9. **Symmetric monoidal categories, string diagrams, operads, and tensor networks.** Wires and boxes compose through `∘` and `⊗`. Polarity, multiplicity, and associativity are built into categorical structure rather than a separate role dictionary.
+10. **Petri nets / chemical reaction networks.** `openai/math` Family 149 studies boundedness and persistence of weakly reversible mass-action systems. Stoichiometric multiplicity appears as `2A + B -> C`; linear token conservation and true asynchronous concurrency on disjoint places are intrinsic. [Family 149](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/149.md)
+11. **Coalgebra, bisimulation, and witnessed-choice games.** These use `X -> F(X)` functors and bisimulation. Family 243 separates choiceless polynomial time with counting from P and shows that witnessed symmetric choice is strictly stronger. Family 104 concerns mean-payoff, stochastic, and parity games; Family 129 concerns two-way automata. [Family 243](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/243.md) · [Family 104](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/104.md) · [Family 129](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/129.md)
+12. **Arithmetic Tensor Geometry (ATG) and Euclidean Tensor Geometry (ETG).** Family 379’s ETG Theorem 1.1 assigns a shared-index price equal to the normalized mean width of the sites’ convex hull. On a unit equilateral triangle, `P = 3`; the single shared bit `Delta_{x,y,w}(2)` has spectral price `P/2 = 1.5`, compared with `P = 3.0` for three binary wires, a factor of two. From Proposition 5.2’s copying rule and Theorem 1.1’s mean-width law, copying an already shared label to a point inside the convex hull adds `+0`. This is compatible with Strassen’s asymptotic spectrum axioms. Family 382’s ATG decomposes `Y^{⊗n} = Z_n + G_n + L_n`, where `G_n` has entries in `2^{q_n}Z`, `L_n` has relative Euclidean norm tending to zero, and `Z_n` has denominator at most `2^{b_n}`. Even with `b_n/q_n -> 0`, it forces wire cost `>= n*w - o(n)`. [Family 379](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/379.md) · [Family 382](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/382.md) · [ETG Theorem 1.1](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/ew.tex)
+
+**Explicit Lean scope.** ETG’s mean-width theorem corresponds to `SpectralFlatLaw.lean#L98-L104`. Family 385’s `lean/docs/385.md` states that its Lean proof of Beal’s conjecture uses a different path and does not cover the main results of the other three papers in that family. [SpectralFlatLaw.lean](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/LinearAlgebra/SpectralBooks/SpectralFlatLaw.lean#L98-L104) · [385.md](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/385.md)
+
+![ETG and ATG triangle-sharing costs. One shared bit costs 1.5, three binary wires cost 3.0, and collinear copying adds 0.](/assets/research/ontology-as-code-12-models-20261220/figure-1-triangle-sharing.svg)
+
+## 2. Critical re-examination of Kotoba’s n-ary relation and first-class role
+
+Kotoba’s ledger specification `lang/incidence.edn` defines `:roles` as `[:non-empty-set :typed-ref]`, a non-empty set of typed references, and marks `:incidence/roles` order-insensitive. This is explicit as an auditable record, but it is not by itself a universal computational primitive. [incidence.edn](https://github.com/kotoba-lang/kotoba-lang/blob/9781e97b37d230a193756dbf142e8ea29881a206/lang/incidence.edn)
+
+Flattening a ternary relation into binary links can increase its sharing cost from `1.5` to `3.0`, doubling the cost even while preserving the same three participants. Conversely, an unordered set of role-tagged references does not distinguish sign, multiplicity, placement, descent to quotients, or witnessed choice. Absence of order does not provide symmetry-breaking selection or relational associativity.
+
+**Balanced verdict.** Kotoba’s n-ary incidence is appropriate for accountability, provenance, and audit trails for proposals, approvals, and enactments, where typed roles must remain visible. It is insufficient as the sole universal primitive for resource conservation, compositional algebra, quotient congruence, symmetry-breaking choice, a proof-checked trusted computing base, or multi-place metric cost bounds.
+
+## 3. Two qualitative positioning axes
+
+These are not scored benchmarks.
+
+**Conventional security.** Identity and IAM, policy, capability intersection, proof/TCB isolation, and non-IAM monotonicity.
+
+**Distributed compute efficiency.** Consensus-free merge (`consensus: false`), true asynchronous concurrency, tensor contraction, and communication lower bounds, contrasted with Palantir’s batch-20/OSDK-100k limits, centralized ACID, heavy description-logic reasoning, and offline Lean compilation.
+
+![Qualitative map of twelve models. Kotoba OaC separates the accepted core from proposed L2/L3 and distributed components.](/assets/research/ontology-as-code-12-models-20261220/figure-2-positioning-map.svg)
+
+## 4. Re-evaluating security under self–other non-separation and the spirit boundary
+
+This section connects to existing public essays without converting philosophical interpretation into formal proof or implemented assurance. English-only essays are linked to their English originals.
+
+- **Love as self-expansion.** The self-boundary changes through relations, while conscious boundaries and the other’s refusal remain. [Love as Self-Expansion](/en/posts/love-is-self/)
+- **Spirit is information.** Following the October 31, 2026 correction, this is a proposed statistical model, not an experimentally established physical field. [Spirit is Information](/en/posts/spirit-is-information/)
+- **Trust is not a score.** §5 requires strong containment in a web without exile; §6 distinguishes transitional privacy from necessary confidentiality. [A Web That Never Forgets](/en/posts/trust-is-not-a-score/)
+- **Relational philosophy.** §§6–7 state that non-separation does not omit consent or refusal. [Freedom Is Enlightenment](/en/posts/foundations-of-relational-philosophy/)
+- **Relational Informational Process Ontology.** See §1 on the vortex, §3 on five distinct boundaries, §6 on comparison not being identity, and §8 on concrete responsibility. [Relational Informational Process Ontology](/en/posts/foundations-of-relational-informational-process-ontology/)
+- **Amu is security first.** Type, effect, and authority rules precede speed. [A Compiler Needs Priorities](/en/posts/why-amu-is-security-first/)
+- **Kojin.** The individual is understood as a firm part within relations rather than an isolated substance. [Individual is Kojin](/en/posts/individual-is-kojin/)
+
+### Owner-proposed security core
+
+- Conscious self-extension
+- Psychological safety
+- Scoped and revocable delegation and mandate
+
+Anti-security is unwanted external intervention, pathological dependency or lock-in, and unilateral boundary violation.
+
+### Six structural incompleteness gaps in this security model itself
+
+1. **Boundary paradox.** Self-expansion can be indistinguishable from intrusion. The other’s refusal and consent must be stated as external axioms.
+2. **Healthy interdependence vs. pathological dependency.** This cannot be determined internally. It requires evaluating exit cost, reversibility, and retained root access.
+3. **No metaphysical “private” vs. the psychological-safety paradox.** Confession, medical data, keys, unfinished thought, and return require a confidentiality entry gate.
+4. **Immediate containment against adversarial actors.** Revoke the capability. Stop the action’s authority rather than classifying and excluding a human.
+5. **Transitive delegation and opaque dependency.** Model weights and sub-agent chains require attenuation, expiry, revocation, and a five-way intersection of delegation, policy, resource, purpose, and time.
+6. **Non-measurability and reversal into “benevolent authority.”** Safety norms can invert into a vertical topology. Keep rules revisable and keep comparison distinct from identity.
+
+![Security criteria shift from conventional IAM and TCB toward non-separation, anti-dependency, and return.](/assets/research/ontology-as-code-12-models-20261220/figure-3-security-shift.svg)
+
+### Re-evaluating all twelve models
+
+| Model | Qualitative shift under non-separation, anti-dependency, and return |
+| --- | --- |
+| Kotoba OaC | Best aligned with auditable delegation and revocation when named gaps in L2/L3 and distribution stay explicit; not a universal primitive. |
+| Palantir Foundry OaC | Drops under central dependency, mutable primary keys, and centralized Dynamic Security when psychological safety and anti-lock-in are considered. |
+| W3C OWL 2 + SHACL | Rises on anti-lock-in through distributed IRIs and standards, but is empty on consent and containment. |
+| LinkML | Rises on portability and multi-target generation, but is empty on consent and containment. |
+| TypeDB 3.0 | Strong on role-bearing n-ary relations, but drops under centralized dependency. |
+| Fluree v3 | Strong on immutability and provenance, with tension between immutability and psychological safety or return. |
+| Inc | Best aligned among the formal models because it exposes boundary, quotient, preservation, and reflection conditions while leaving gaps open. |
+| Proof-Carrying Comparator | Strong for exposing axiom dependencies, but it does not handle human consent or containment. |
+| Symmetric monoidal category / tensor networks | Strong on composition and symmetry algebra, but has no dictionary for consent or responsibility. |
+| Petri nets / CRNs | Strong on conservation and concurrency, but does not represent norms or consent. |
+| Coalgebra / witnessed-choice games | Handles observational equivalence, choice, and games, while security norms remain external. |
+| ETG / ATG | Strong on communication and tensor-cost lower bounds, but does not model relational meaning or consent. |
+
+## 5. Companion publication
+
+The companion track from the Kotoba side is [the research paper on kotoba-lang.org](https://kotoba-lang.org/research/ontology-as-code-12-models-20261220/) ([Japanese](https://kotoba-lang.org/ja/research/ontology-as-code-12-models-20261220/)). As of December 20, 2026, this is an in-progress publication reference and becomes live once deployed.
+
+## 6. Verification limits
+
+- The Lean suites (`Inc`, `openai/math`, ETG, and 385) and LaTeX PDFs were not re-run locally.
+- No unified runtime or distributed benchmark was measured.
+- The positioning of the twelve models is qualitative comparative design, not a score or ranking.
+- The security core is proposed, not a completed proof, implementation, or operational record.
+
+</En>

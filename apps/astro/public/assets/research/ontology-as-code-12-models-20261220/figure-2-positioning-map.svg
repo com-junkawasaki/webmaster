@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 650" role="img" aria-labelledby="title desc">
+  <title id="title">Qualitative positioning map of twelve models</title>
+  <desc id="desc">A qualitative map with conventional security on the vertical axis and distributed compute efficiency on the horizontal axis. Kotoba OaC separates its accepted language and runtime claims from proposed proof and distributed-runtime claims.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .frame { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 2; }
+    .grid { stroke: #e2e8f0; stroke-width: 1; }
+    .axis { stroke: #334155; stroke-width: 2; fill: none; }
+    .title { font: 700 21px system-ui, sans-serif; fill: #0f172a; }
+    .axis-label { font: 700 15px system-ui, sans-serif; fill: #334155; }
+    .small { font: 12px system-ui, sans-serif; fill: #475569; }
+    .item { font: 600 13px system-ui, sans-serif; fill: #0f172a; }
+    .accepted { fill: #0f766e; }
+    .proposed { fill: #7c3aed; }
+    .other { fill: #64748b; }
+    .open { fill: #ffffff; stroke-width: 2.5; }
+    .legend { fill: #e2e8f0; }
+  </style>
+  <rect class="bg" width="960" height="650"/>
+  <text class="title" x="30" y="36">Qualitative positioning: security × distributed compute efficiency</text>
+  <text class="small" x="30" y="56">Conceptual placement only. No quantitative score or measured benchmark is implied.</text>
+
+  <rect class="frame" x="95" y="85" width="700" height="450" rx="8"/>
+  <g class="grid">
+    <line x1="270" y1="85" x2="270" y2="535"/><line x1="445" y1="85" x2="445" y2="535"/><line x1="620" y1="85" x2="620" y2="535"/>
+    <line x1="95" y1="197" x2="795" y2="197"/><line x1="95" y1="311" x2="795" y2="311"/><line x1="95" y1="423" x2="795" y2="423"/>
+  </g>
+  <path class="axis" d="M95 535 L95 85 M95 535 L795 535"/>
+  <text class="axis-label" x="30" y="315" transform="rotate(-90 30 315)" text-anchor="middle">Conventional security</text>
+  <text class="axis-label" x="445" y="590" text-anchor="middle">Distributed compute efficiency</text>
+
+  <g>
+    <circle class="accepted" cx="500" cy="145" r="8"/><text class="item" x="514" y="150">Kotoba OaC · accepted core</text>
+    <circle class="proposed open" cx="565" cy="118" r="7"/><text class="item" x="579" y="123">Kotoba OaC · proposed L2/L3 + distribution</text>
+    <circle class="other" cx="205" cy="160" r="7"/><text class="item" x="219" y="165">Palantir Foundry OaC</text>
+    <circle class="other" cx="170" cy="265" r="7"/><text class="item" x="184" y="270">W3C OWL 2 + SHACL</text>
+    <circle class="other" cx="315" cy="225" r="7"/><text class="item" x="329" y="230">LinkML</text>
+    <circle class="other" cx="420" cy="190" r="7"/><text class="item" x="434" y="195">TypeDB 3.0</text>
+    <circle class="other" cx="555" cy="230" r="7"/><text class="item" x="569" y="235">Fluree v3</text>
+    <circle class="other" cx="670" cy="135" r="7"/><text class="item" x="620" y="115">Inc</text>
+    <circle class="other" cx="620" cy="285" r="7"/><text class="item" x="540" y="305">Proof-Carrying Comparator</text>
+    <circle class="other" cx="750" cy="315" r="7"/><text class="item" x="640" y="338">Symmetric monoidal / tensor networks</text>
+    <circle class="other" cx="730" cy="380" r="7"/><text class="item" x="620" y="402">Petri nets / CRNs</text>
+    <circle class="other" cx="650" cy="445" r="7"/><text class="item" x="520" y="468">Coalgebra / witnessed-choice games</text>
+    <circle class="other" cx="745" cy="495" r="7"/><text class="item" x="540" y="518">ETG / ATG</text>
+  </g>
+
+  <rect class="legend" x="815" y="85" width="120" height="450" rx="8"/>
+  <circle class="accepted" cx="832" cy="115" r="6"/><text class="small" x="845" y="119">accepted</text>
+  <circle class="proposed" cx="832" cy="142" r="6"/><text class="small" x="845" y="146">proposed</text>
+  <circle class="other" cx="832" cy="169" r="6"/><text class="small" x="845" y="173">other model</text>
+  <text class="small" x="830" y="220">Security axis includes</text>
+  <text class="small" x="830" y="239">IAM, isolation,</text>
+  <text class="small" x="830" y="258">anti-lock-in and</text>
+  <text class="small" x="830" y="277">return.</text>
+  <text class="small" x="830" y="330">Efficiency axis includes</text>
+  <text class="small" x="830" y="349">async concurrency,</text>
+  <text class="small" x="830" y="368">local merge,</text>
+  <text class="small" x="830" y="387">tensor contraction</text>
+  <text class="small" x="830" y="406">and lower bounds.</text>
+
+  <text class="small" x="30" y="630">Positioning reflects the criteria in §§3–6 of this paper and is intentionally qualitative.</text>
+</svg>

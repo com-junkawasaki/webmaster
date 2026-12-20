@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-labelledby="title desc">
+  <title id="title">Security criteria shift under non-separation</title>
+  <desc id="desc">Conventional security emphasizes identity, access control, isolation and trust boundaries. Non-separation adds refusal and consent, reversibility and return, scoped revocable delegation, containment without classifying persons, and revisable rules while retaining capability enforcement.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    .title { font: 700 21px system-ui, sans-serif; fill: #0f172a; }
+    .head { font: 700 16px system-ui, sans-serif; fill: #0f172a; }
+    .body { font: 13px system-ui, sans-serif; fill: #334155; }
+    .arrow { stroke: #0f766e; stroke-width: 4; fill: none; }
+    .tag { font: 700 12px system-ui, sans-serif; fill: #0f766e; }
+    .warn { font: 700 12px system-ui, sans-serif; fill: #b45309; }
+  </style>
+  <rect class="bg" width="960" height="560"/>
+  <text class="title" x="30" y="38">Security criteria shift: conventional IAM / TCB → relational safety</text>
+
+  <rect class="panel" x="30" y="75" width="260" height="390" rx="14"/>
+  <text class="head" x="52" y="110">Conventional layer</text>
+  <text class="body" x="52" y="150">• identity and authentication</text>
+  <text class="body" x="52" y="180">• authorization and least privilege</text>
+  <text class="body" x="52" y="210">• capability intersection</text>
+  <text class="body" x="52" y="240">• proof / TCB isolation</text>
+  <text class="body" x="52" y="270">• non-IAM monotonicity</text>
+  <text class="body" x="52" y="300">• audit and revocation</text>
+  <text class="body" x="52" y="330">• containment of action</text>
+  <text class="warn" x="52" y="400">Necessary, but insufficient</text>
+  <text class="warn" x="52" y="423">for the six gaps below.</text>
+
+  <path class="arrow" d="M320 270 L385 270" marker-end="url(#a)"/>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/></marker></defs>
+
+  <rect class="panel" x="400" y="75" width="530" height="390" rx="14"/>
+  <text class="head" x="422" y="110">Relational security re-evaluation</text>
+  <text class="tag" x="422" y="148">1 · BOUNDARY PARADOX</text>
+  <text class="body" x="422" y="169">Consent and refusal are external conditions on self-expansion.</text>
+  <text class="tag" x="422" y="205">2 · DEPENDENCY / RETURN</text>
+  <text class="body" x="422" y="226">Check exit cost, reversibility and retained root access.</text>
+  <text class="tag" x="422" y="262">3 · CONFIDENTIALITY ENTRY GATE</text>
+  <text class="body" x="422" y="283">Protect confession, medical data, keys, unfinished thought and return.</text>
+  <text class="tag" x="422" y="319">4 · CONTAINMENT BEFORE CLASSIFICATION</text>
+  <text class="body" x="422" y="340">Revoke capability against adversarial action; do not classify a human.</text>
+  <text class="tag" x="422" y="376">5 · ATTENUATION AND EXPIRY</text>
+  <text class="body" x="422" y="397">Audit opaque chains; combine policy with a five-way intersection.</text>
+  <text class="tag" x="422" y="433">6 · REVISABLE NORMS</text>
+  <text class="body" x="422" y="454">Keep rules open to correction; comparison is not identity.</text>
+
+  <text class="body" x="30" y="525">The left column remains required. Non-separation adds obligations; it does not erase authentication, containment or audit.</text>
+</svg>

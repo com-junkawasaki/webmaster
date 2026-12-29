@@ -1,0 +1,151 @@
+---
+title:
+  ja: "承認のあとに撤回が届いたら誰が止めるのか — Executive Ontology の比較研究"
+  en: "Who Can Stop an Approved Write? A Comparative Study of Executive Ontology"
+excerpt:
+  ja: "同じ原稿の二つの版、再送、撤回を24通りに並べる。Foundry、Daml、EVM と Kotoba・Awai・Yataverse を比較し、分散署名が保証する範囲を切り分ける。"
+  en: "Two revisions, a retry and a withdrawal in 24 orders expose where Foundry, Daml, EVM and a Kotoba–Awai–Yataverse stack must enforce authority."
+topic:
+  ja: "実行権限・分散暗号・スマートコントラクト"
+  en: "Execution authority, threshold cryptography and smart contracts"
+date: "2026-12-29"
+locales: ["en", "ja"]
+---
+
+import Ja from '../../components/i18n/Ja.astro';
+import En from '../../components/i18n/En.astro';
+
+<Ja>
+
+編集者が原稿の第7版を開いている。校正担当は誤植を直した A を、著者は引用を差し替えた B を、それぞれ第8版として申請した。どちらにも必要な署名がそろった。その直後に著者が公開許諾を撤回した。通信が途切れ、A はもう一度送られた。**何をもって第8版が決まったと言えるだろうか。**
+
+[前稿の12モデル比較](/ja/research/ontology-as-code-12-models-20261220/)では関係の表現を出発点にした。今回は「第7版の後継を一つだけ選ぶ」という動詞を出発点にする。ここでの **Executive Ontology** は作業上の呼称である。対象と関係の型、操作、行為者の権限、状態を確定する規則、結果を検証する方法を一続きに記述できる仕組みを指す。Ontology as Code によって規則を版管理できても、競合の決着をどこでつけるかは別に指定する必要がある。
+
+## 1. 同じ公開操作を四つの方式で表す
+
+比較単位は一つの原稿の公開指示を記録する操作。配信は後段に置く。各行は資料にある機構を使った設計例で、製品の既定動作や相互運用試験の結果を表すものではない。
+
+| 方式 | 第7版を何で表すか | 誰がどこで決着をつけるか | 残る条件 |
+| --- | --- | --- | --- |
+| [Foundry Actions](https://www.palantir.com/docs/foundry/action-types/overview/) | 原稿オブジェクトと版へのリンク | Action の実行者と編集規則を定義し、更新先で確定 | 二つの Action が同じ旧版を読んだ場合の排他を実際の保存先で確認する |
+| [Daml / Canton](https://archived.docs.digitalasset.com/overview/3.5/explanations/ledger-model/ledger-privacy.html) | 有効な契約に版と許諾を同居させる | 権限を持つ controller が公開または撤回の consuming choice で同じ契約を消費する | 独立に発行した二つの契約は互いを消費しない。原稿ごとの初期契約を一意にする |
+| [Solidity / EVM](https://docs.soliditylang.org/en/latest/contracts.html) | 原稿 ID ごとの版番号と許諾世代 | コントラクトが呼出者、版、世代、有効性を検査し、一回のトランザクションで更新する | 取引の送信順と採用順は異なり得る。確定条件と公開可能なメタデータを定める |
+| Kotoba ＋ Yataverse ＋ Awai（提案） | スキーマ CID、親版 CID、許諾世代 | Kotoba で候補を評価し、原稿ごとに指定した一つの更新先で再検査と確定を行う | 分断時に二つの拠点が別々に確定しないよう、更新先に届かなければ保留する |
+
+Daml では「まだ消費できるもの」を設計する。EVM では「この呼出しで書き換えてよい状態」を設計する。両者の差は撤回時に明瞭になる。前者では古い契約を消費し、後者では許諾世代を進める。再許諾しても古い申請が復活しないようにするためだ。
+
+## 2. 分散できるのはどの判断か
+
+[SHACL](https://www.w3.org/TR/shacl/) で親版への参照がちょうど一つあることを検査できる。A と B を別々に検査すればどちらも通る。[Cedar](https://docs.cedarpolicy.com/auth/authorization.html) は主体、操作、資源、文脈を受けて許否を返す。入力した許諾が古ければ、最新状態での許否は分からない。[Verifiable Credentials 2.0](https://www.w3.org/TR/vc-data-model/) で編集者資格を提示しても、その発行者を信頼するか、現在も資格が有効かは検証側に残る。
+
+例えば編集委員3名のうち2名で一つの署名を作る [FROST](https://www.rfc-editor.org/rfc/rfc9591.html) を考える。署名対象に原稿 ID、親版、候補のダイジェスト、操作名、許諾世代、有効期限、適用先を含める。委員1・2は A に、2・3は B に署名できる。委員2が両方に参加することを署名方式だけで防げるだろうか。二つのメッセージはそれぞれ正しく署名できる。**署名の閾値と後継版の一意性は独立の条件である。** 個別の参加者を監査するなら、最終署名とは別の参加記録も要る。
+
+## 3. ソースから確認できる範囲
+
+[Kotoba のローカル実行系](https://github.com/kotoba-lang/kotoba/blob/a6116ec6b2eda7087c961148b2b344e543eb92e4/lib/kotoba.ontologyRuntime/README.md) はスキーマ CID、スナップショット、権限検査を伴う validate-action と apply-action を記述する。[Yataverse の公開読取仕様](https://github.com/network-awai/app-itonami-yataverse/blob/32d55c4894a1cbcd35991373216b5d946ad0c063/docs/foundry-ontology-v2.md) は合成データを使う。一方、[キー付き更新の実装](https://github.com/network-awai/app-itonami-yataverse/blob/32d55c4894a1cbcd35991373216b5d946ad0c063/worker/src/foundry-keyed-action.mts) は認可後のキー予約と重複判定を扱い、HTTP 200 でも検証結果を別に読む。A の再送と別キー B の競合を分ける理由がここにある。
+
+Awai の設計資料（awai.l1-evm-profile.v1、非公開の設計記録）では CID や受領記録だけから権限を付与しない。ここから先は本稿の提案である。実行先は親版と許諾を同時に読み、更新と同じ取引で操作 ID、入力の要約、前後の版、規則の版、結果を保存する。応答を失ったクライアントは既存結果を照会する。同じ ID で内容が変われば拒否する。Awai L1 に後から要約を記録しても、競合する二つの書込みを遡って一つにはできない。
+
+## 4. 小さな反例を全列挙する
+
+A と B は承認済みで、T は A と同一キーの複製、R は同じ許諾の撤回が更新先で成立した瞬間とする。ネットワークで順番が入れ替わるので T が A に先着してもよい。違反は第7版から二回以上書くか、R より後に一度でも書くこと。表は各条件を満たす**順序の数**で、列は重複する。
+
+| 規則 | 書込み成立 | 複数回 | 撤回後 | いずれかの違反 |
+| --- | ---: | ---: | ---: | ---: |
+| 事前承認のみ | 24 | 24 | 18 | 24 |
+| 同じキーを一度に制限 | 24 | 24 | 14 | 24 |
+| 親版の一致を更新時に要求 | 24 | 0 | 6 | 6 |
+| 親版と許諾を更新時に同時検査 | 18 | 0 | 0 | 0 |
+
+例えば R → B → A → T では、R が親版を変えないため、版だけを検査すると B が通る。R が先頭の順列は残る3要素の並べ方で6通り。最後の方式はその6通りだけを止める。全件拒否でも違反はゼロになるため、成立数を併記した。
+
+## 5. どこまでを確定と呼べるか
+
+この列挙は単一の直列化点を仮定している。二つの拠点が同じ第7版を複製し、分断中に片方が A、もう片方が B を受ければ、最後の規則でも両方が通る。競合を許せる下書きは並行して残せる。公開版を一つに限るなら、共通の確定先か合意手続きが必要になる。
+
+次の試験では確定直後に応答を落とし、再送後も後継版と配信指示が一件ずつかを数える。配信直前に撤回された場合は別に検査する。台帳上の確定、配信先の受理、読者からの到達確認にはそれぞれ別の証拠が要る。既に読まれた内容を撤回で回収することはできない。
+
+以下は Node.js で実行した全列挙コード。実サービスの性能、分散合意、署名実装は測定していない。
+
+</Ja>
+
+<En>
+
+An editor opens revision 7. A proofreader submits A to fix a typo. The author submits B to replace a quotation. Both have enough signatures to become revision 8. The author withdraws permission to publish. A network timeout causes a second copy of A to arrive. **What makes either proposal revision 8?**
+
+[The earlier twelve-model study](/en/research/ontology-as-code-12-models-20261220/) began with relations. Here the starting point is a verb, choosing one successor to revision 7. I use **Executive Ontology** as a working term for a specification that connects typed objects and relations, operations, authority, commitment rules and verifiable outcomes. Ontology as Code lets us version these definitions. We still have to specify where competing writes are settled.
+
+## 1. Four ways to express publication
+
+The unit is one recorded instruction to publish a manuscript. Delivery comes later. These are proposed mappings of documented mechanisms. No product defaults or interoperability results are assumed.
+
+| Approach | Representation of revision 7 | Where the decision happens | What remains to establish |
+| --- | --- | --- | --- |
+| [Foundry Actions](https://www.palantir.com/docs/foundry/action-types/overview/) | Manuscript object linked to a revision | Define who can submit the Action and its edits, then commit at the write destination | Check how that store excludes two Actions that read the same predecessor |
+| [Daml / Canton](https://archived.docs.digitalasset.com/overview/3.5/explanations/ledger-model/ledger-privacy.html) | An active contract holding revision and permission | An authorized controller exercises a consuming choice for publication or withdrawal on the same contract | Two independently issued contracts cannot consume each other. Ensure a unique initial contract per manuscript |
+| [Solidity / EVM](https://docs.soliditylang.org/en/latest/contracts.html) | Revision and permission epoch per manuscript ID | Contract checks caller, revision, epoch and validity and updates in one transaction | Submission order can differ from inclusion order. Specify finality and which metadata may be public |
+| Kotoba + Yataverse + Awai proposal | Schema CID, parent CID and permission epoch | Kotoba evaluates a candidate. One designated writer per manuscript rechecks and commits | Defer when the writer is unreachable so isolated replicas cannot both commit |
+
+Daml asks what remains available to consume. An EVM contract asks what state this call may change. Withdrawal consumes the old contract in the first design and advances the permission epoch in the second. A later grant must leave the old applications invalid.
+
+## 2. Which decisions can be distributed?
+
+[SHACL](https://www.w3.org/TR/shacl/) can check for exactly one parent reference. A and B both pass when checked separately. [Cedar](https://docs.cedarpolicy.com/auth/authorization.html) evaluates a principal, action, resource and context. Stale permission data leaves the current decision unknown. An editorial appointment presented through [Verifiable Credentials 2.0](https://www.w3.org/TR/vc-data-model/) still requires the verifier to evaluate issuer trust and current validity.
+
+Suppose two of three editors produce a [FROST](https://www.rfc-editor.org/rfc/rfc9591.html) signature. Bind the manuscript ID, parent, candidate digest, operation, permission epoch, expiry and destination to the signed message. Editors 1 and 2 can sign A. Editors 2 and 3 can sign B. What prevents editor 2 from participating twice? Both messages can carry valid signatures. **A signing threshold and a unique successor are independent conditions.** Auditing individual participation also requires records beyond the final signature.
+
+## 3. What the source establishes
+
+[The local Kotoba runtime](https://github.com/kotoba-lang/kotoba/blob/a6116ec6b2eda7087c961148b2b344e543eb92e4/lib/kotoba.ontologyRuntime/README.md) describes schema CIDs, snapshots and capability checks for action validation and application. [Yataverse’s public read contract](https://github.com/network-awai/app-itonami-yataverse/blob/32d55c4894a1cbcd35991373216b5d946ad0c063/docs/foundry-ontology-v2.md) uses synthetic fixtures. Its separate [keyed write path](https://github.com/network-awai/app-itonami-yataverse/blob/32d55c4894a1cbcd35991373216b5d946ad0c063/worker/src/foundry-keyed-action.mts) reserves a key after authorization, handles duplicates and checks validation even on HTTP 200. A retry of A and a competing B with a distinct key pose different problems.
+
+Awai’s internal design record awai.l1-evm-profile.v1 gives CIDs and receipts no independent authority. I propose that the writer read parent and permission together and atomically record the operation ID, input digest, previous and resulting revisions, policy version and outcome with the edit. A client that lost the response queries the existing result. Reject changed input under the same ID. Anchoring a digest on Awai L1 later cannot retroactively make two competing writes unique.
+
+## 4. Exhausting a small counterexample
+
+A and B are approved. T is a copy of A with the same key. R is the instant withdrawal takes effect at the writer. Reordering can deliver T before A. A violation means multiple writes from revision 7 or any write after R. Cells count **orders** and columns overlap.
+
+| Rule | Any write | Multiple | After withdrawal | Either violation |
+| --- | ---: | ---: | ---: | ---: |
+| Prior approval alone | 24 | 24 | 18 | 24 |
+| Once per key | 24 | 24 | 14 | 24 |
+| Match parent at commit | 24 | 0 | 6 | 6 |
+| Check parent and permission together at commit | 18 | 0 | 0 | 0 |
+
+In R → B → A → T, withdrawal leaves the parent unchanged, so a version check admits B. With R first the other three events have six permutations. The last rule blocks precisely those six orders. Rejecting every request would also yield zero violations, which is why the table includes successful orders.
+
+## 5. What counts as final?
+
+The enumeration assumes one serialization point. Copy revision 7 to two sites, disconnect them and submit A to one and B to the other. Both can pass even the last rule. Drafts may coexist. A unique published successor requires a shared commit point or agreement protocol.
+
+A follow-up test should drop the response immediately after commit, retry and count successors and delivery instructions. Each should occur once. Test withdrawal immediately before delivery separately. Ledger commitment, destination acceptance and reader access need distinct evidence. Withdrawal cannot retrieve a copy already read.
+
+The enumeration below ran under Node.js. It measures no service performance, distributed consensus or signature implementation.
+
+</En>
+
+```ts
+function orders(s: string): string[] {
+  return s ? [...s].flatMap(x => orders(s.replace(x, '')).map(t => x+t)) : ['']
+}
+for (const mode of ['approval','key','version','atomic']) {
+  let unsafe = 0, stale = 0, repeated = 0, accepted = 0
+  for (const trace of orders('ATBR')) {
+    const writes: string[] = []
+    let revoked = false, late = false
+    for (const event of trace) {
+      if (event === 'R') { revoked = true; continue }
+      const id = event === 'T' ? 'A' : event
+      if (mode === 'key' && writes.includes(id)) continue
+      if (['version','atomic'].includes(mode) && writes.length) continue
+      if (mode === 'atomic' && revoked) continue
+      writes.push(id)
+      late ||= revoked
+    }
+    accepted += Number(writes.length > 0)
+    stale += Number(late)
+    repeated += Number(writes.length > 1)
+    unsafe += Number(late || writes.length > 1)
+  }
+  console.log(mode, accepted, repeated, stale, unsafe)
+}
+```

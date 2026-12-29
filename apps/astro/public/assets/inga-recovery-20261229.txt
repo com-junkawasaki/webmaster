@@ -1,0 +1,55 @@
+Inga recovery reference, 2026-12-29, OpenJDK 21.0.1, Clojure CLI 1.12.5.1654
+kotoba-lang/kotoba b2568c8ac24b25c0cbf116c68f2a314ae62c2ecf
+Offline JVM observer only. Requires the pinned source including test helpers.
+From the repository root, copy the source below to partition.cljk with a final LF.
+The payload is records[0].entry of Yataverse 5233d49 evidence-dkg4.json.
+Two deterministic replays gave identical output. A longer run changing only
+the last range end to 3910000 also ended at 142 for all four witnesses.
+Each row lists committed heights, then the SHA-256 of the canonical height-1
+block. Removed witnesses neither receive packets nor tick. Delivery is FIFO,
+bounded at 4000 envelopes per tick. No actual sockets, stake or external RPC.
+
+ENTRY=0x4711b2f08c2c17e32580224e8355e9d00c618c2df44902102e47f15e23d095e8 clojure -Sdeps '{:paths ["lib/kotoba.ingaCore/src" "lib/kotoba.ingaCore/test" "lib/kotoba.test/src" "lib/kotoba.spec/src" "lib/kotoba.text/src"]}' -M -i tools/cljk_loader.cljk -i partition.cljk
+
+SHA-256 partition.cljk e36ca8a236a4711f20bd7fd081032eb7bf641fa37132f870b46f16f1fe6b2a2e
+SHA-256 partition.log 3a634f067e89920f977711b927f313bbffdd4ed15b5ef0cb206eeb5d470be258
+
+--- partition.cljk ---
+(require '[inga.replica :as r] '[inga.consensus :as c])
+(def members [:w1 :w2 :w3 :w4])
+(defn digest [block]
+  (.formatHex (java.util.HexFormat/of)
+    (.digest (java.security.MessageDigest/getInstance "SHA-256")
+             (.getBytes (c/canonical-block block) "UTF-8"))))
+(def payload (System/getenv "ENTRY"))
+(assert (re-matches #"0x[a-f0-9]{64}" payload))
+(def leader (c/leader-for members 1))
+(def states (into {} (for [w members]
+  [w (r/replica {:witness w :witnesses members :quorum (c/quorum-size 4) :hash-fn digest})])))
+(require '[inga.departure-test :as d])
+(defn snapshot [label rs]
+ (let [cs (mapv #(:committed (rs %)) members)
+       k (apply min (map count cs))]
+  (assert (apply = (map #(mapv digest (take k %)) cs)))
+  (assert (every? #(= [payload] (:inga.block/proposals (second %))) cs))
+  (prn label (mapv #(r/committed-height (rs %)) members) (digest (second (first cs))))
+  rs))
+(defn advance [rs t gone]
+ (reduce #(#'d/tick-all %1 %2 gone 4000) rs (range t (+ t 60000) 3000)))
+(let [[s out] (r/start (r/submit (states leader) payload) 1000)
+      [rs _] (#'d/deliver-all (assoc states leader s) (mapv #(assoc % :from leader) out) 1000 4000 #{})
+      start (snapshot :start (advance rs 10000 #{}))
+      control (snapshot :control (reduce #(advance %1 %2 #{}) start (range 70000 910000 60000)))
+      cut (snapshot :cut (advance start 70000 #{:w1}))
+      stalled (snapshot :two-away (advance cut 130000 #{:w1 :w2}))
+      back (snapshot :one-back (advance stalled 190000 #{:w1}))
+      end (snapshot :restored (advance back 250000 #{}))]
+ (snapshot :later (reduce #(advance %1 %2 #{}) end (range 310000 910000 60000))))
+--- partition.log ---
+:start [82 82 82 82] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+:control [1202 1202 1202 1202] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+:cut [82 141 141 141] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+:two-away [82 141 141 141] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+:one-back [82 142 142 142] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+:restored [142 142 142 142] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+:later [142 142 142 142] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"

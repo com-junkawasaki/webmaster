@@ -242,6 +242,24 @@ QC 単体から確定までの連鎖全体は証明できない。今回の範�
 
 [署名と全条件](https://github.com/cloud-itonami/app-itonami-inga-node/blob/9439c0bc6ec79cb7ab577e81f792390d80cf6925/evidence/awai-4802/domains.json) · [再現手順](https://github.com/cloud-itonami/app-itonami-inga-node/blob/9439c0bc6ec79cb7ab577e81f792390d80cf6925/README.md) · [SHA-256](https://github.com/cloud-itonami/app-itonami-inga-node/blob/9439c0bc6ec79cb7ab577e81f792390d80cf6925/evidence/awai-4802/SHA256SUMS)
 
+## 13. 確定高がそろわないとき、どこを比べるか（2026年12月29日追記）
+
+7者がそれぞれ高さ 2、3、4、5、6、7、7 まで確定したと報告した。全員が読める高さ2で同じブロックが見えたら、履歴は一致していると言えるだろうか。
+
+**高さ2だけの照合では、先に進んだ履歴の分岐を見落とした。** 今回は、比較する二者のうち低いほうの確定高でブロックのハッシュを照合した。例えば高さ4と7の二者なら高さ4で、5と7なら高さ5で比べる。最先端の高さが違うだけで不一致とは判定しない。
+
+| 試験用の履歴 | 検証結果 |
+| --- | --- |
+| 同じ履歴を異なる高さで切った7件 | 高さ0を含む計22ページを検証し、比較できる範囲で一致 |
+| 最後の1者だけが高さ5から別の履歴を返す | 全員が高さ2で一致。高さ5・6・7の照合で不一致を検出 |
+| 全員が別の履歴に切り替わる | 今回の7件が互いに一致しても、前回保存したハッシュとの不一致を検出 |
+
+第11節ではブロックごとの定足数証明を調べた。今回は Kotoba の検証器で、信頼する起点（genesis）から1ページ最大2ブロックずつ親子関係と署名をたどり、各確定点に続く2ブロックと末尾の証明まで検査した。ページ欠落や無効な署名は、検証済みの履歴同士の不一致と区別して棄却する。
+
+7本の実験鍵のうち同じ5本で、投票処理を通さず両方の履歴に署名した。これは分岐が提示されたときの検出試験であり、通常の合意手順で二重確定が起きたことを示さない。応答はメモリ内で生成した。実網では、各応答の送信元を認証し、比較の基準を観測先から独立して保存する必要がある。
+
+[署名付き入力](https://github.com/cloud-itonami/app-itonami-inga-node/blob/8ecc3af883c22dc723140cc55bceee8212fd898a/evidence/awai-4834/signed.edn) · [検証手順](https://github.com/cloud-itonami/app-itonami-inga-node/blob/8ecc3af883c22dc723140cc55bceee8212fd898a/README.md) · [SHA-256](https://github.com/cloud-itonami/app-itonami-inga-node/blob/8ecc3af883c22dc723140cc55bceee8212fd898a/evidence/awai-4834/SHA256SUMS)
+
 ### 第4節の全列挙コード
 
 以下は Node.js で実行した全列挙コード。実サービスの性能、分散合意、署名実装は測定していない。
@@ -474,6 +492,24 @@ When one collector saw both votes, a second replica verified the evidence and su
 These are counts of offline signed-message scenarios. They do not estimate probabilities or test proposal admission, conflicting ledger commits or physical disconnection. A three-host recovery trial and a one-fault trial with four independently hosted keys answer different questions.
 
 [Signatures and all assignments](https://github.com/cloud-itonami/app-itonami-inga-node/blob/9439c0bc6ec79cb7ab577e81f792390d80cf6925/evidence/awai-4802/domains.json) · [Reproduction steps](https://github.com/cloud-itonami/app-itonami-inga-node/blob/9439c0bc6ec79cb7ab577e81f792390d80cf6925/README.md) · [SHA-256](https://github.com/cloud-itonami/app-itonami-inga-node/blob/9439c0bc6ec79cb7ab577e81f792390d80cf6925/evidence/awai-4802/SHA256SUMS)
+
+## 13. Where should observers compare histories of different lengths? Update, 29 December 2026
+
+Seven witnesses report committed heights of 2, 3, 4, 5, 6, 7 and 7. They all show the same block at height 2. How much agreement does that establish?
+
+**Checking height 2 alone missed a divergence further along the histories.** For each pair we compared committed block hashes at the lower of their two heights. A witness at 4 and one at 7 can be compared at 4. A pair at 5 and 7 can be compared at 5. Different tip heights alone do not imply a fork.
+
+| Test histories | Result |
+| --- | --- |
+| Seven cuts of one history | Verified 22 pages including genesis, with agreement at every shared boundary |
+| Only the last witness switched branches at height 5 | All agreed at 2. Comparisons at 5, 6 and 7 detected disagreement |
+| All switched to the alternate history | The new snapshots agreed with each other but conflicted with hashes retained in memory from the previous run |
+
+Section 11 checked individual quorum certificates. Here the Kotoba verifier walked parent links and signatures from trusted genesis in pages of up to two blocks. It also checked the two descendants of each committed checkpoint and the final certificate. Missing page data and invalid signatures cause rejection before any comparison of verified histories.
+
+The same five of seven disposable keys signed both histories outside the voting state machine. This tests detection when presented with conflicting evidence. It does not demonstrate a double commit under normal consensus. The responses came from memory. Live operation requires authenticated sources and an independent store for previously accepted hashes.
+
+[Signed inputs](https://github.com/cloud-itonami/app-itonami-inga-node/blob/8ecc3af883c22dc723140cc55bceee8212fd898a/evidence/awai-4834/signed.edn) · [Reproduction steps](https://github.com/cloud-itonami/app-itonami-inga-node/blob/8ecc3af883c22dc723140cc55bceee8212fd898a/README.md) · [SHA-256](https://github.com/cloud-itonami/app-itonami-inga-node/blob/8ecc3af883c22dc723140cc55bceee8212fd898a/evidence/awai-4834/SHA256SUMS)
 
 ### Enumeration for section 4
 

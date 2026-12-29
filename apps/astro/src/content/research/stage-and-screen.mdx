@@ -1,0 +1,90 @@
+---
+title:
+  ja: "殺陣のどこをゲームに移すのか"
+  en: "What Does a Game Borrow from a Stage Fight?"
+excerpt:
+  ja: "待つ敵と、鎖の周りを回る敵。同じ芝居から生まれた二つの設計を手掛かりに、芸能・映像から漫画やゲームへ移る技法を典拠とともに読む。"
+  en: "Waiting for a turn and circling an opponent suggest two different design decisions. A research note on tracing techniques across stage, film, comics and games."
+topic:
+  ja: "メディア研究・芸能・オントロジー"
+  en: "Media studies, performance and ontology"
+date: "2026-12-29"
+locales: [en, ja]
+---
+
+import Ja from '../../components/i18n/Ja.astro';
+import En from '../../components/i18n/En.astro';
+
+<Ja>
+
+舞台の上で、侍が大勢の敵を相手にしている。ゲームを作るつもりでこの芝居を見るとしたら、誰の動きに注目するだろうか。
+
+『ゼルダの伝説 時のオカリナ』の開発者の一人が注目したのは、**まだ攻撃していない敵**だった。
+
+## 待つ人と、回る人
+
+[任天堂の対談「太秦映画村に行こう」](https://www.nintendo.co.jp/3ds/interview/aqej/vol2/index3.html)で、小泉歓晃は殺陣の段取りについて語っている。演者は一斉に斬りかかると芝居が成り立たないので、一人が攻撃する間、周囲の者が待つ。注目した敵と他の敵を区別できれば、この段取りをゲームの中で作れる。
+
+同じ忍者の芝居で、大澤徹は鎖鎌を見ていた。侍が鎖を受け止め、張った鎖の周りを忍者が回る。二人の間に見えない鎖があると考えれば、スティックを前に倒すと距離が縮まり、横に倒すと相手の周囲を回る。
+
+二つの着想は、別々に試せる。敵の攻撃順を変えても、主人公の移動方法はそのままにできる。移動の基準を変えても、敵の数は変わらない。ある芝居に学ぶとき、残したい関係を一つずつ書き出すと、試作すべきものが見えてくる。
+
+</Ja>
+<En>
+
+A samurai faces a crowd on stage. If you were designing a game, whose movements would you watch?
+
+One developer of *The Legend of Zelda: Ocarina of Time* paid attention to **the opponent who had yet to attack**.
+
+## Waiting and circling
+
+In [Nintendo’s conversation about the visit to the film park in Uzumasa](https://www.nintendo.co.jp/3ds/interview/aqej/vol2/index3.html), Yoshiaki Koizumi recalls the choreography. While one performer attacked, the others waited. A game could reproduce this arrangement by marking the opponent the player had targeted and holding the others back.
+
+Toru Osawa watched a chain sickle in the same show. The samurai caught the chain. As it tightened, the other performer circled him. Imagine an invisible chain between the two characters. Push the stick forward to close the distance. Push sideways to circle the opponent.
+
+These ideas can be tested separately. Change the order of attacks and keep the player's movement intact. Change the frame of reference for movement and keep the number of opponents fixed. Writing down each relation the design might preserve gives us something specific to prototype.
+
+</En>
+
+<Ja>
+
+## 何を、誰が語ったか
+
+漫画やアニメの例では、同じ題名でも制作工程によって話が変わる。
+
+- 『ONE PIECE』の**せりふ**について、[担当編集者の高野健](https://mantan-web.jp/article/20191124dog00m200033000c.html)は尾田栄一郎の言い回しと落語を結び付けた。
+- ワノ国編の**演出**について、[シリーズディレクターの長峯達也](https://cho-animedia.jp/article/2019/06/30/12998.html)は、原作を知っていても名場面の到来を待てる楽しさを、歌舞伎の見得に重ねた。
+- アニメ『鬼滅の刃』の**水の表現**について、[プロデューサーの高橋祐馬](https://mantan-web.jp/article/20190505dog00m200024000c.html)は、北斎の浮世絵の波を動かす方針と、作画・3Dを合わせる試行錯誤を説明した。
+
+台詞の由来についての編集者の見解、演出家が目指す体験、制作現場で試した工程。それぞれが答える問いは異なる。たとえば、アニメの波の制作方針から、漫画の作者がどの絵を見ていたかまでは決められない。
+
+## 記録から実験へ
+
+[計算可能なRIPOの試案](/ja/posts/toward-computable-ripo/)では、出来事と、出来事についての記録を区別する。ここでは同じ作品の中でも、誰がどこでどの工夫に言及したかをたどれるようにした。[二つの発言を記したRDF](/assets/research/stage-and-screen/example.ttl)と[その対応を取り出すSPARQL](/assets/research/stage-and-screen/read.rq)で、殺陣と鎖鎌の例を試せる。発言の要約に、時間と空間という分析上の区分を添えた。
+
+その先に、別の問いがある。敵の数を変えず、予備動作の開始だけをずらすと、次に攻撃する相手を見分けやすくなるだろうか。見分けやすくなるほど、囲まれている緊張も弱くなるのだろうか。攻撃者を選ぶ正答率と、包囲感の評定を分ければ、二つの変化を別々に観察できる。
+
+これは公開された制作証言から考える研究計画である。受け手の反応や、海外での人気に対する効果はまだ測定していない。
+
+</Ja>
+<En>
+
+## Who described which part of the work?
+
+A single title can refer to decisions made at different stages of production.
+
+- On **dialogue** in the *One Piece* manga, [editor Takano](https://mantan-web.jp/article/20191124dog00m200033000c.html) connects Eiichiro Oda’s phrasing to the oral storytelling tradition of rakugo.
+- On **directing** the animated Wano arc, [series director Tatsuya Nagamine](https://cho-animedia.jp/article/2019/06/30/12998.html) compares waiting for a familiar scene to arrive with anticipating the held pose known as a *mie* in kabuki.
+- On **water effects** in the *Demon Slayer* anime, [producer Yuma Takahashi](https://mantan-web.jp/article/20190505dog00m200024000c.html) describes experiments with drawn animation and 3D to put waves inspired by Hokusai’s prints in motion.
+
+An editor’s attribution, a director’s intention and a production team’s experiment answer different questions. The origin of an animated wave, for instance, leaves open which pictures the manga artist had seen.
+
+## From a record to an experiment
+
+The [proposal for a computable RIPO](/en/posts/toward-computable-ripo/) distinguishes events from records about them. Here it helps us follow each account back to a particular person and passage. Try the [two statements in RDF](/assets/research/stage-and-screen/example.ttl) and [a SPARQL query](/assets/research/stage-and-screen/read.rq) to recover the two correspondences. The categories of time and space are interpretive labels added to the paraphrases.
+
+A question remains. With the number of opponents fixed, would staggering their preparatory movements make the next attacker easier to identify? Would the same change weaken the feeling of being surrounded? Recording identification accuracy and perceived encirclement separately would let us observe both changes.
+
+This note outlines a research design based on public accounts of production. Audience responses and effects on international popularity remain unmeasured.
+
+</En>

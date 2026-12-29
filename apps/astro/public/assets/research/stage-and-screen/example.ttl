@@ -1,0 +1,24 @@
+@prefix s: <https://junkawasaki.com/assets/research/stage-and-screen/example.ttl#> .
+@prefix ripo: <https://example.org/ripo/0.1#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Reading notes. Reification records an account without asserting a causal triple.
+s:interview a prov:Entity ;
+ dct:source <https://www.nintendo.co.jp/3ds/interview/aqej/vol2/index3.html> .
+s:turns a ripo:Evidence ; dct:isPartOf s:interview ;
+ s:speaker "小泉歓晃" ; s:locator "第3節、悪漢が待機する説明からスタルフォスの例まで"@ja .
+s:chain a ripo:Evidence ; dct:isPartOf s:interview ;
+ s:speaker "大澤徹" ; s:locator "第3節末尾、見えない鎖鎌とスティック操作の説明"@ja .
+s:timing a rdf:Statement, ripo:Claim ;
+ rdf:subject s:waiting ; rdf:predicate s:comparedWith ; rdf:object s:scheduling ;
+ ripo:supportedBy s:turns ; s:reading "時間"@ja, "Time"@en .
+s:movement a rdf:Statement, ripo:Claim ;
+ rdf:subject s:tautChain ; rdf:predicate s:comparedWith ; rdf:object s:orbit ;
+ ripo:supportedBy s:chain ; s:reading "空間"@ja, "Space"@en .
+s:waiting rdfs:label "殺陣で攻撃を待つ"@ja, "Waiting for a turn"@en .
+s:scheduling rdfs:label "複数の敵の攻撃順"@ja, "Sequencing attacks"@en .
+s:tautChain rdfs:label "鎖を張って旋回する"@ja, "Circling with a taut chain"@en .
+s:orbit rdfs:label "相手を基準に回り込む"@ja, "Moving relative to an opponent"@en .

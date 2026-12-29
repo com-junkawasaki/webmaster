@@ -1,0 +1,12 @@
+PREFIX s: <https://junkawasaki.com/assets/research/stage-and-screen/example.ttl#>
+PREFIX ripo: <https://example.org/ripo/0.1#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?who ?reading ?cue ?device ?where ?source WHERE {
+  VALUES ?language { "ja" "en" }
+  ?account a ripo:Claim ; ripo:supportedBy ?evidence ; s:reading ?reading ;
+      rdf:subject/rdfs:label ?cue ; rdf:object/rdfs:label ?device .
+  ?evidence s:speaker ?who ; s:locator ?where ; dct:isPartOf/dct:source ?source .
+  FILTER (LANG(?cue) = ?language && LANG(?device) = ?language && LANG(?reading) = ?language)
+} ORDER BY ?who ?reading

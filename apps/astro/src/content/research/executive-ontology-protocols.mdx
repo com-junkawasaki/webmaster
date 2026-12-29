@@ -260,6 +260,27 @@ QC 単体から確定までの連鎖全体は証明できない。今回の範�
 
 [署名付き入力](https://github.com/cloud-itonami/app-itonami-inga-node/blob/8ecc3af883c22dc723140cc55bceee8212fd898a/evidence/awai-4834/signed.edn) · [検証手順](https://github.com/cloud-itonami/app-itonami-inga-node/blob/8ecc3af883c22dc723140cc55bceee8212fd898a/README.md) · [SHA-256](https://github.com/cloud-itonami/app-itonami-inga-node/blob/8ecc3af883c22dc723140cc55bceee8212fd898a/evidence/awai-4834/SHA256SUMS)
 
+## 14. 投票が進んでもブロックが確定しないとき（2026年12月29日追記）
+
+[運用資料](https://github.com/cloud-itonami/app-itonami-torihiki-node/blob/42e6f020a5fd6d4514ad65eb762003406fb487d0/README.md)は旧版の取引開発網を過去の測定用として残し、停止高を 5,805 と記している。今回の観測値はそれより高い。いつ、どのように進んだかは今回の標本からは分からない。現行の独立ノードには結果を適用できない。
+
+この旧版の取引開発網（`torihiki-engi-devnet-1`）の4者に、約1分おきに11回、確定高と投票ラウンド（view）を問い合わせた。13:32〜13:42 UTC に取得した有効な応答は44件中39件。**4者とも投票ラウンドは進んだが、各者が報告した確定高は一度も変わらなかった。** 例えば w2 は、高さ 86,920 のまま 164 ラウンド進んだ。
+
+| 観測先 | 有効応答 | 確定高 | 最初の view | 最後の view | 増分 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| w1 | 11/11 | 86909 | 3146558 | 3146709 | 151 |
+| w2 | 10/11 | 86920 | 3146147 | 3146311 | 164 |
+| w3 | 7/11 | 86920 | 3146163 | 3146310 | 147 |
+| w4 | 11/11 | 86691 | 3146148 | 3146312 | 164 |
+
+最初と最後は各者の有効応答を使った。HTTP 500 は w2 で1件、w3 で4件。w3 は初回が欠測で比較期間が短い。別に20秒間隔で稼働監視器を実行すると、先端への票は順に1、2、2、1。各者の観測は必要な3票に届かず、監視器は確定停止（`halted`）と判定した。応答が返ることだけでは、書き込んだ内容が確定するかは分からない。
+
+最大229ブロックの差は分岐を意味するか。第13節の比較位置を使い、高さ 86,691 で4者、86,909 で w1〜w3、86,920 で w2・w3 からブロックを取得した。9件とも DAG-CBOR のバイト列から再計算した CID が応答と一致し、同じ高さでは全て同じ CID だった。
+
+この照合は3地点に限られ、署名や履歴全体の連鎖は検証していない。4者は共通の公開窓口を使う論理的な参加者で、物理的な独立性は未確認だ。分断の注入や復旧操作は行っておらず、停止原因も特定できない。Awai L1 本体（`chain-amano`）の稼働と実網への記録は未確認のまま残る。
+
+[観測値・監視器の出力・取得コード](/assets/torihiki-observation-20261229.txt) · SHA-256 `1f8e4587d922215f7333547604aff1352d3c51e185866ddf9b2d1ec204dcb628`
+
 ### 第4節の全列挙コード
 
 以下は Node.js で実行した全列挙コード。実サービスの性能、分散合意、署名実装は測定していない。
@@ -510,6 +531,27 @@ Section 11 checked individual quorum certificates. Here the Kotoba verifier walk
 The same five of seven disposable keys signed both histories outside the voting state machine. This tests detection when presented with conflicting evidence. It does not demonstrate a double commit under normal consensus. The responses came from memory. Live operation requires authenticated sources and an independent store for previously accepted hashes.
 
 [Signed inputs](https://github.com/cloud-itonami/app-itonami-inga-node/blob/8ecc3af883c22dc723140cc55bceee8212fd898a/evidence/awai-4834/signed.edn) · [Reproduction steps](https://github.com/cloud-itonami/app-itonami-inga-node/blob/8ecc3af883c22dc723140cc55bceee8212fd898a/README.md) · [SHA-256](https://github.com/cloud-itonami/app-itonami-inga-node/blob/8ecc3af883c22dc723140cc55bceee8212fd898a/evidence/awai-4834/SHA256SUMS)
+
+## 14. Voting rounds advance while commits stall. Update, 29 December 2026
+
+The [operator documentation](https://github.com/cloud-itonami/app-itonami-torihiki-node/blob/42e6f020a5fd6d4514ad65eb762003406fb487d0/README.md) retains the legacy trading devnet for historical measurements and lists a stalled height of 5,805. We observed higher values. These samples cannot tell us when or how that changed. The results do not describe the current standalone node.
+
+Between 13:32 and 13:42 UTC, we asked four witnesses on that legacy devnet (`torihiki-engi-devnet-1`) for their committed height and voting round (view) roughly once a minute, for 11 rounds. We obtained 39 valid replies in 44 requests. **Every witness advanced its view. Each reported the same committed height throughout its own observations.** For example, w2 advanced 164 views while remaining at height 86,920.
+
+| Witness | Valid replies | Committed height | First view | Last view | Change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| w1 | 11/11 | 86909 | 3146558 | 3146709 | 151 |
+| w2 | 10/11 | 86920 | 3146147 | 3146311 | 164 |
+| w3 | 7/11 | 86920 | 3146163 | 3146310 | 147 |
+| w4 | 11/11 | 86691 | 3146148 | 3146312 | 164 |
+
+The first and last views come from valid replies. We saw one HTTP 500 from w2 and four from w3, including the first request to w3, shortening its observation window. In a separate check with a 20-second sampling interval, the liveness monitor reported 1, 2, 2 and 1 votes for the respective tips. Each count fell short of the required three. The monitor flagged the deployment as `halted`. A responsive endpoint alone tells us little about whether a new write can reach finality.
+
+Did the 229-block spread indicate a fork? Using the comparison points from section 13, we requested blocks from all four witnesses at 86,691, from w1 through w3 at 86,909 and from w2 and w3 at 86,920. In all nine replies, the CID recomputed from the DAG-CBOR bytes matched the reported CID. All witnesses queried at each height agreed on that CID.
+
+These three spot checks leave signatures and the full chain of parent links unverified. The four logical witnesses share a public gateway. Their physical independence is unknown. We neither induced a partition nor attempted recovery, and the cause of the stall remains unknown. The status of the separate Awai L1 deployment (`chain-amano`) and the inclusion of a live record remain unverified.
+
+[Observations, monitor output and sampling code](/assets/torihiki-observation-20261229.txt) · SHA-256 `1f8e4587d922215f7333547604aff1352d3c51e185866ddf9b2d1ec204dcb628`
 
 ### Enumeration for section 4
 

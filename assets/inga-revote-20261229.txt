@@ -1,0 +1,97 @@
+Inga rejoin and withdrawal, 2026-12-29
+OpenJDK 21.0.1, Clojure CLI 1.12.5.1654. JVM reference, synthetic time, no network.
+Source revisions of kotoba-lang/kotoba
+before b2568c8ac24b25c0cbf116c68f2a314ae62c2ecf
+after  8558693852e380214e134035ac0d7838695aea6c
+The ingest path submits the two public entry digests from Yataverse
+5233d49 evidence-dkg4.json. It does not verify signatures in Inga.
+For each revision use a separate empty directory, with the listed lib/
+source trees and tools/cljk_loader.cljk copied from that revision.
+Copy withdraw.cljk below including a final LF, then run
+
+ENTRY=0x4711b2f08c2c17e32580224e8355e9d00c618c2df44902102e47f15e23d095e8 clojure -J-Xmx384m -Sdeps '{:paths ["lib/kotoba.ingaCore/src" "lib/kotoba.ingaCore/test" "lib/kotoba.test/src" "lib/kotoba.spec/src" "lib/kotoba.text/src"]}' -M -i tools/cljk_loader.cljk -i withdraw.cljk
+
+A row with a hash shows committed heights and the height-1 block digest.
+A row with four nested vectors shows the heights containing the withdrawal
+in each committed history. An empty vector means absent at the cutoff.
+Each interval starts from the same restored state within that revision.
+Deterministic FIFO delivery, limit 4000 outbound envelopes per tick.
+
+SHA-256
+83ab24ed5919e113b5d11fa3e95a9ca052fc063d2abbcb16694a44bfd6b2dc63  withdraw.cljk
+ebedd3726468b49ffce5086ac597cbdb5043b5da96cd51bac518cbcba08e552d  before.log
+e01e7f6ef0beb6a34e1dc417bb6cc29b51545ec3671423b43fdcec9b80cbf459  after.log
+--- withdraw.cljk ---
+(require '[inga.replica :as r] '[inga.consensus :as c])
+(def members [:w1 :w2 :w3 :w4])
+(defn digest [block]
+  (.formatHex (java.util.HexFormat/of)
+    (.digest (java.security.MessageDigest/getInstance "SHA-256")
+             (.getBytes (c/canonical-block block) "UTF-8"))))
+(def payload (System/getenv "ENTRY"))
+(assert (re-matches #"0x[a-f0-9]{64}" payload))
+(def leader (c/leader-for members 1))
+(def states (into {} (for [w members]
+  [w (r/replica {:witness w :witnesses members :quorum (c/quorum-size 4) :hash-fn digest})])))
+(require '[inga.departure-test :as d])
+(defn snapshot [label rs]
+ (let [cs (mapv #(:committed (rs %)) members)
+       k (apply min (map count cs))]
+  (assert (apply = (map #(mapv digest (take k %)) cs)))
+  (assert (every? #(= [payload] (:inga.block/proposals (second %))) cs))
+  (prn label (mapv #(r/committed-height (rs %)) members) (digest (second (first cs))))
+  rs))
+(defn advance [rs t gone]
+ (reduce #(#'d/tick-all %1 %2 gone 4000) rs (range t (+ t 60000) 3000)))
+(let [[s out] (r/start (r/submit (states leader) payload) 1000)
+      [rs _] (#'d/deliver-all (assoc states leader s) (mapv #(assoc % :from leader) out) 1000 4000 #{})
+      start (snapshot :start (advance rs 10000 #{}))
+      control (snapshot :control (reduce #(advance %1 %2 #{}) start (range 70000 910000 60000)))
+      cut (snapshot :cut (advance start 70000 #{:w1}))
+      stalled (snapshot :two-away (advance cut 130000 #{:w1 :w2}))
+      back (snapshot :one-back (advance stalled 190000 #{:w1}))
+      end (snapshot :restored (advance back 250000 #{}))]
+ (doseq [dt [500 1000 1500 3000 3001 6000]]
+  (let [tx "0xcc707983bf92d91974a9fcdbccaac2bd6f82f79d828097a30adc6750fa303049"
+        initial (update end :w1 r/submit tx)
+        rs (reduce #(#'d/tick-all %1 %2 #{} 4000) initial (range 310000 370000 dt))]
+   (snapshot dt rs)
+   (prn dt (mapv (fn [w] (mapv :inga.block/height (filter #(some #{tx} (:inga.block/proposals %)) (:committed (rs w))))) members)))))
+--- before.log ---
+:start [82 82 82 82] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+:control [1202 1202 1202 1202] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+:cut [82 141 141 141] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+:two-away [82 141 141 141] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+:one-back [82 142 142 142] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+:restored [142 142 142 142] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+500 [142 142 142 142] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+500 [[] [] [] []]
+1000 [378 378 378 378] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+1000 [[146] [146] [146] [146]]
+1500 [142 142 142 142] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+1500 [[] [] [] []]
+3000 [142 142 142 142] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+3000 [[] [] [] []]
+3001 [142 142 142 142] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+3001 [[] [] [] []]
+6000 [142 142 142 142] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+6000 [[] [] [] []]
+--- after.log ---
+:start [82 82 82 82] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+:control [1202 1202 1202 1202] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+:cut [82 141 141 141] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+:two-away [82 141 141 141] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+:one-back [82 185 185 185] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+:restored [265 265 265 265] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+500 [745 745 745 745] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+500 [[271] [271] [271] [271]]
+1000 [505 505 505 505] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+1000 [[271] [271] [271] [271]]
+1500 [425 425 425 425] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+1500 [[271] [271] [271] [271]]
+3000 [345 345 345 345] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+3000 [[271] [271] [271] [271]]
+3001 [345 345 345 345] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+3001 [[271] [271] [271] [271]]
+6000 [305 305 305 305] "57beb5f6340cd0617714da142c1cca162bddf90001b1b1ca52e42a3b6d745b8d"
+6000 [[271] [271] [271] [271]]

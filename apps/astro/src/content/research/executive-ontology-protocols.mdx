@@ -88,9 +88,55 @@ Kotoba の ontologyRuntime を JVM 上で参照実行し、原稿を未確定、
 
 ### 結論の範囲
 
-2ホストを使ったのは要求と復元データの往復、および独立した保存先の対照試験である。隔離した保存先を使って情報が届かない条件を作り、稼働中の回線を切断する試験は行っていない。単一の確定先に到達できない間は公開を保留する必要がある。複数ノードの合意、Awai L1 への記録、分散署名、電源断、実コンテンツの配信は未検証である。
+2ホストを使ったのは要求と復元データの往復、および独立した保存先の対照試験である。隔離した保存先を使って情報が届かない条件を作り、稼働中の回線を切断する試験は行っていない。単一の確定先に到達できない間は公開を保留する必要がある。この第6節の試験では、複数ノードの合意、Awai L1 への記録、分散署名、電源断、実コンテンツの配信を扱わなかった。
 
 [実装・再現手順](https://github.com/network-awai/app-itonami-yataverse/tree/c738aa603ff3ee90814a71a68bd3a94254ff70ea/examples/executive-ontology) · [試行別の記録と復元データ](https://github.com/network-awai/app-itonami-yataverse/blob/c738aa603ff3ee90814a71a68bd3a94254ff70ea/examples/executive-ontology/run.json) · [Kotoba 参照実行系](https://github.com/kotoba-lang/kotoba/tree/57d5c926846a7e3f6201d1d7c992f3ec6f7fbd45/lib/kotoba.ontologyRuntime)
+
+## 7. 署名が届く前に決定は成立するか（2026年12月29日追記）
+
+ノード0と1が A を受理した。署名を集め終える前に、0と通信できなくなった。新たに参加できるのは1と2で、次の提案は B だ。このとき、A の署名が見つからなければ B に進んでよいだろうか。
+
+**この実験では、A は最初の2台が受理した時点で選ばれていた。** 署名を完成できたのは、別の2台が A を引き継いだ後だった。合意が成立する時点と、その結果を第三者が確かめられる時点を別々に観察した。
+
+### Kotoba が要求を判定する
+
+第6節で使った6状態の CAR を引き続き用い、遷移の判定を [Kotoba の関数](https://github.com/network-awai/app-itonami-yataverse/blob/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum/transition.kotoba)に移した。Amu で WebAssembly にコンパイルした同じ規則を、各ノードが提案の受理時と結果の反映時に実行する。入力は現在の状態、操作、役割、許諾世代、要求が指す親 CID、手元の親 CID である。戻り値が0なら拒否し、正なら対応する次の状態を選ぶ。任意の原稿を処理する汎用実装にはまだ広げていない。
+
+同じソースから2回生成した Wasm は30,449バイトで一致した。6状態と3操作の18組について、通常入力、権限のない役割、古い許諾世代、親の不一致を別々に確認し、72件が期待した結果を返した。
+
+### 分断中に誰が何を覚えていたか
+
+[Paxos の提案と受理の規則](https://lamport.azurewebsites.net/pubs/paxos-simple.pdf)を参考に、各ノードが約束した提案番号と受理済みの値を別々の SQLite に保存した。提案者は新しい番号で過半数から応答を集め、その中で最大の受理番号を持つ値があれば引き継ぐ。提案者は一つで、正しく動作すると仮定した。
+
+| 操作 | 提案者から到達できるノード | 観測結果 |
+| --- | --- | --- |
+| 2を切り離し、A を提案 | 0、1 | 両者が A を保存。署名の第1ラウンドで中断 |
+| 0も切り離し、B を提案 | 1 | 過半数に届かず保留 |
+| 1も切り離し、B を再提案 | なし | 保留。新たな署名なし |
+| 1と2を復旧し、B を再提案 | 1、2 | 1が返した A を引き継ぎ、1と2が A に署名 |
+| 0を復旧 | 0、1、2 | 0は署名を検証して A に追いつき、同じ記録の再適用を拒否 |
+| 撤回を次の操作として提案 | 0、1、2 | 0と1が署名。全台が A 確定後の撤回状態に到達し、後続の B は不成立 |
+
+ここで重要なのは、両方の過半数に含まれる1が受理した値を保持していたことだ。二つのグループがともに2人の署名を作れるという条件だけでは、後のグループが A を選ぶ理由にならない。
+
+### 署名と Awai L1 互換記録
+
+[RFC 9591](https://www.rfc-editor.org/rfc/rfc9591.html) の FROST-Ed25519 を使った。試験ごとに信頼する配布者が鍵を生成し、3プロセスに1片ずつ渡した。選ばれた2台が新しいコミットメントを交換し、署名片を作った。署名対象にはセッション、順番、規則、前後の CID、操作、適用先を含めた。別ホストの記録側は Node.js の Ed25519 検証器で集約署名を検証し、Kotoba で遷移を再実行した。
+
+記録先は **Awai L1 の EVM 互換試験用コントラクト MonItoAnchor** である。各回ともローカルの Anvil（chain ID 31337）に新規配置し、規則の要約を登録してから、公開と撤回を順に記録した。コントラクトに渡すのは署名付きデータの要約などで、署名の検証は記録側が担う。記録は実験後も照合できるようにイベントと読戻し値を保存した。公開チェーンへの書き込みや Awai L1 のバリデータによる確定は行っていない。
+
+| 同じ障害順序で鍵とセッションを替えた3試行 | 実測 |
+| --- | ---: |
+| 復旧後に3台の最終状態が一致 | 3 / 3 |
+| 到達先が1台以下のとき保留 | 6 / 6 |
+| 集約署名の独立検証と記録の読戻しが一致 | 6 / 6 |
+| 同じ操作 ID での再実行を eth_call で模擬し、重複を拒否 | 6 / 6 |
+
+**実験の境界。** 合意と署名を行う3プロセスは同一ホストに置き、TCP の待受を閉じて再開した。もう1台のホストは検証と記録を担当した。物理的に独立した3台での回線断、悪意のある参加者、分散鍵生成、提案者の自動交代は試していない。記録は合意後にまとめて行ったため、合意とチェーンへの書き込みの間で記録側が停止した場合の復旧は課題として残る。
+
+[実装と再現手順](https://github.com/network-awai/app-itonami-yataverse/tree/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum) · [試行1](https://github.com/network-awai/app-itonami-yataverse/blob/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum/evidence.json) · [試行2](https://github.com/network-awai/app-itonami-yataverse/blob/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum/evidence-2.json) · [試行3](https://github.com/network-awai/app-itonami-yataverse/blob/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum/evidence-3.json) · [オフライン検証](https://github.com/network-awai/app-itonami-yataverse/blob/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum/check.mts)
+
+### 第4節の全列挙コード
 
 以下は Node.js で実行した全列挙コード。実サービスの性能、分散合意、署名実装は測定していない。
 
@@ -172,6 +218,52 @@ Each trial started with a new document. T reused A’s ID, leaving three recorde
 Two hosts participated in the request and recovery exchange and in the independent-store control. We isolated stores to withhold updates without disrupting a live network link. With a single commit store, publication must wait while that store is unreachable. This experiment did not test multi-node consensus, Awai L1 anchoring, threshold signatures, power loss or delivery to readers.
 
 [Implementation and reproduction](https://github.com/network-awai/app-itonami-yataverse/tree/c738aa603ff3ee90814a71a68bd3a94254ff70ea/examples/executive-ontology) · [Trial records and recovered data](https://github.com/network-awai/app-itonami-yataverse/blob/c738aa603ff3ee90814a71a68bd3a94254ff70ea/examples/executive-ontology/run.json) · [Kotoba reference runtime](https://github.com/kotoba-lang/kotoba/tree/57d5c926846a7e3f6201d1d7c992f3ec6f7fbd45/lib/kotoba.ontologyRuntime)
+
+## 7. Can a decision precede its signature? Update, 29 December 2026
+
+Nodes 0 and 1 accepted A. Before the signature was complete, node 0 became unreachable. Nodes 1 and 2 could now participate. The next proposal was B. Could they proceed with B in the absence of a finished signature for A?
+
+**A was already chosen when the first two nodes accepted it.** The signature became available only after a different pair recovered A. The experiment separated the point of agreement from the point at which an observer could verify the result.
+
+### Kotoba evaluates each request
+
+We retained the six CAR snapshots from section 6 and moved the transition decision into a [Kotoba function](https://github.com/network-awai/app-itonami-yataverse/blob/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum/transition.kotoba). Each node runs the same Amu-compiled WebAssembly guest when accepting a proposal and learning a decision. Inputs are the current phase, operation, role, permission epoch, requested parent CID and local parent CID. Zero refuses the operation. A positive code selects a successor. The experiment remains limited to the fixture documents.
+
+Two compilations produced identical 30,449-byte modules. For each of 18 phase and operation pairs we checked ordinary input, an unauthorized role, a stale epoch and a mismatched parent. All 72 checks returned the expected result.
+
+### What survived the partition?
+
+Following the proposal and acceptance rules in [Paxos Made Simple](https://lamport.azurewebsites.net/pubs/paxos-simple.pdf), each node persisted its promise and accepted value in its own SQLite file. The proposer collected a majority of promises for a new ballot and carried forward the value with the highest accepted ballot among the responses, if any. We assumed one honest proposer.
+
+| Intervention | Nodes reachable by proposer | Observation |
+| --- | --- | --- |
+| Disconnect 2 and propose A | 0, 1 | Both saved A. Signing stopped after round-one commitments |
+| Disconnect 0 and propose B | 1 | No majority. Proposal held |
+| Disconnect 1 and retry B | None | Held again. No new signature |
+| Restore 1 and 2 and propose B | 1, 2 | Node 1 returned A. Both signed A |
+| Restore 0 | 0, 1, 2 | Node 0 verified the certificate, learned A and refused replay |
+| Propose withdrawal in the next slot | 0, 1, 2 | Nodes 0 and 1 signed. All reached withdrawn-after-A and a later B failed |
+
+Node 1 belonged to both majorities and remembered what it had accepted. The ability of either pair to produce a signature alone would give the second pair no reason to choose A.
+
+### Signatures and the Awai L1 compatibility contract
+
+We used FROST-Ed25519 under [RFC 9591](https://www.rfc-editor.org/rfc/rfc9591.html). A trusted dealer generated fresh keys for every run and distributed one share per process. Two participants supplied fresh commitments and signature shares. The message bound the session, slot, policy, parent and successor CIDs, operation and destination. A recorder on another host verified the aggregate with Node’s Ed25519 verifier and reran the Kotoba decision.
+
+The target was **MonItoAnchor, the Awai L1 EVM compatibility test contract**. Each trial deployed it to a fresh loopback Anvil chain (31337), anchored the policy digest and recorded publication followed by withdrawal. The contract receives a digest of the signed data. The recorder verifies the signature off-chain. We preserved event logs and readbacks. These are local transactions with no public chain inclusion or Awai L1 validator finality.
+
+| Three runs with the same fault schedule and fresh keys and sessions | Observed |
+| --- | ---: |
+| All three nodes agreed after recovery | 3 / 3 |
+| Held with at most one reachable node | 6 / 6 |
+| Aggregate signature independently verified and receipt matched | 6 / 6 |
+| Duplicate operation rejected in an eth_call replay simulation | 6 / 6 |
+
+**Scope.** The three voting and signing processes shared a host. We closed and reopened TCP listeners. A second host verified and recorded the results. We did not test three independent machines losing physical links, malicious participants, distributed key generation or automatic proposer election. The recorder wrote both results after consensus. Recovery from recorder failure between agreement and ledger inclusion remains open.
+
+[Implementation and reproduction](https://github.com/network-awai/app-itonami-yataverse/tree/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum) · [Run 1](https://github.com/network-awai/app-itonami-yataverse/blob/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum/evidence.json) · [Run 2](https://github.com/network-awai/app-itonami-yataverse/blob/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum/evidence-2.json) · [Run 3](https://github.com/network-awai/app-itonami-yataverse/blob/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum/evidence-3.json) · [Offline checks](https://github.com/network-awai/app-itonami-yataverse/blob/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum/check.mts)
+
+### Enumeration for section 4
 
 The enumeration below ran under Node.js. It measures no service performance, distributed consensus or signature implementation.
 

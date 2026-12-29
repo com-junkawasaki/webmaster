@@ -223,6 +223,25 @@ QC 単体から確定までの連鎖全体は証明できない。今回の範�
 
 [実測ログ](https://github.com/cloud-itonami/app-itonami-inga-node/blob/2df4b970d987048a9f47d578491135a709452511/evidence/awai-4816/run-1.json) · [再現手順](https://github.com/cloud-itonami/app-itonami-inga-node/blob/2df4b970d987048a9f47d578491135a709452511/README.md) · [SHA-256](https://github.com/cloud-itonami/app-itonami-inga-node/blob/2df4b970d987048a9f47d578491135a709452511/evidence/awai-4816/SHA256SUMS)
 
+## 12. 4本の鍵を3台に置くと何が変わるか（2026年12月29日追記）
+
+**4本中3本の署名を要求しても、2本が同じ機械にあれば、その1台の故障で前提が崩れる。** 第11節の撤回ブロックと、その時刻だけを1増やしたブロックのハッシュを使い、高さ14、投票ラウンド16で Inga v2 の集票処理を調べた。ここでいう故障には、機械が管理するすべての鍵で両方の候補に署名する動作も含める。
+
+新しい実験用の鍵を4本作り、故障する1台を順に選んだ。残りの各鍵は片方だけに投票する。受信側を二つ用意し、それぞれが自分宛ての票だけを受け取る場合を全列挙した。各側で同じ票を1回重複させ、定足数証明ができた場合は署名を検証した。
+
+| 各機械の鍵の本数 | 両候補に証明ができた割り当て | 1台が沈黙しても残りの全員で定足数に届く配置 |
+| --- | --- | --- |
+| 1・1・1・1 | 32通り中0通り | 4台のどれが止まっても届く |
+| 2・1・1 | 20通り中2通り | 3台のうち1鍵だけを持つ2台のどちらかが止まった場合 |
+
+後者の2通りでは、同じ機械の鍵1と鍵2が両方に署名し、鍵3と鍵4が左右に分かれた。受信側に見える署名者は一方が「1・2・3」、もう一方が「1・2・4」となる。逆に、この機械が沈黙すれば残りは2票しかない。
+
+両票を同じ受信側に届けると、4鍵それぞれについて到着順を入れ替えた計8条件で、二重投票の証拠を別のレプリカが検証し、再受信時の転送を抑えた。次のラウンドでの投票は二重投票と判定しなかった。
+
+これは署名付きメッセージを使ったオフライン試験だ。件数は条件の数であり、発生確率を示さない。提案の受理、台帳の二重確定、物理回線の切断は試していない。実機では3台での分断復旧と、4鍵を独立した4台に置く1台故障試験を分ける必要がある。
+
+[署名と全条件](https://github.com/cloud-itonami/app-itonami-inga-node/blob/9439c0bc6ec79cb7ab577e81f792390d80cf6925/evidence/awai-4802/domains.json) · [再現手順](https://github.com/cloud-itonami/app-itonami-inga-node/blob/9439c0bc6ec79cb7ab577e81f792390d80cf6925/README.md) · [SHA-256](https://github.com/cloud-itonami/app-itonami-inga-node/blob/9439c0bc6ec79cb7ab577e81f792390d80cf6925/evidence/awai-4802/SHA256SUMS)
+
 ### 第4節の全列挙コード
 
 以下は Node.js で実行した全列挙コード。実サービスの性能、分散合意、署名実装は測定していない。
@@ -436,6 +455,25 @@ The witnesses ordered CIDs referencing a publication and withdrawal signed with 
 A single QC cannot establish the entire finality chain. The trial did not cover three physical hosts, malicious voting, fresh DKG or a live Awai L1 write. One staging failure and three management connection timeouts occurred before witness launch. We draw no availability estimate.
 
 [Recorded observations](https://github.com/cloud-itonami/app-itonami-inga-node/blob/2df4b970d987048a9f47d578491135a709452511/evidence/awai-4816/run-1.json) · [Reproduction steps](https://github.com/cloud-itonami/app-itonami-inga-node/blob/2df4b970d987048a9f47d578491135a709452511/README.md) · [SHA-256](https://github.com/cloud-itonami/app-itonami-inga-node/blob/2df4b970d987048a9f47d578491135a709452511/evidence/awai-4816/SHA256SUMS)
+
+## 12. What changes when four keys share three hosts? Update, 29 December 2026
+
+**A single faulty host can control two votes in a three-of-four quorum.** We used the section 11 withdrawal block and a variant with its timestamp incremented by one. Both candidate hashes went through the Inga v2 vote collector at height 14, view 16.
+
+We generated four fresh lab keys. For each choice of one faulty host, every key on it signed both candidates. Each remaining key voted for exactly one. We enumerated the assignments, feeding each of two independent collectors only its own candidate's votes plus one duplicate. We verified the signatures on every resulting quorum certificate.
+
+| Keys per host | Assignments producing both certificates | Single-host omissions leaving enough votes if all others agree |
+| --- | --- | --- |
+| 1+1+1+1 | 0 of 32 | Any of four hosts |
+| 2+1+1 | 2 of 20 | Either of the two single-key hosts |
+
+In both dual outcomes, keys 1 and 2 shared the faulty host. Keys 3 and 4 chose opposite sides. One collector saw signers 1, 2 and 3, the other 1, 2 and 4. If the two-key host instead stayed silent, only two votes remained.
+
+When one collector saw both votes, a second replica verified the evidence and suppressed repeat forwarding in all eight tests covering four keys and both arrival orders. A vote in the next view did not trigger an accusation.
+
+These are counts of offline signed-message scenarios. They do not estimate probabilities or test proposal admission, conflicting ledger commits or physical disconnection. A three-host recovery trial and a one-fault trial with four independently hosted keys answer different questions.
+
+[Signatures and all assignments](https://github.com/cloud-itonami/app-itonami-inga-node/blob/9439c0bc6ec79cb7ab577e81f792390d80cf6925/evidence/awai-4802/domains.json) · [Reproduction steps](https://github.com/cloud-itonami/app-itonami-inga-node/blob/9439c0bc6ec79cb7ab577e81f792390d80cf6925/README.md) · [SHA-256](https://github.com/cloud-itonami/app-itonami-inga-node/blob/9439c0bc6ec79cb7ab577e81f792390d80cf6925/evidence/awai-4802/SHA256SUMS)
 
 ### Enumeration for section 4
 

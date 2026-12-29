@@ -162,6 +162,27 @@ Kotoba の ontologyRuntime を JVM 上で参照実行し、原稿を未確定、
 
 [README.md](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/README.md) · [evidence-dkg3.json](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/evidence-dkg3.json) · [evidence-dkg4.json](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/evidence-dkg4.json) · [evidence-dkg4-2.json](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/evidence-dkg4-2.json) · [evidence-dkg4-3.json](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/evidence-dkg4-3.json) · [inga-observation.md](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/inga-observation.md)
 
+## 9. 全員が追いついた後、次のブロックは確定したか
+
+Inga の版を 57d5c926 から b2568c8a に進め、同じ A のダイジェストをもう一度提案した。高さ1のブロックの SHA-256 は 5d53c1c7… から 57beb5f6… に変わった。最新版ではブロック形式とハッシュ対象の表現が変わっている。追試では提案に加え、実装の版も固定する必要がある。
+
+4レプリカが高さ82で一致した時点から、通信を維持する場合と、参加者を順に停止・復帰させる場合に分けた。停止中はメッセージの配信とタイマー処理の両方を止めた。表の数字は各レプリカが確定した高さを示す。
+
+| 条件 | 1 | 2 | 3 | 4 |
+| --- | ---: | ---: | ---: | ---: |
+| 1を停止 | 82 | 141 | 141 | 141 |
+| 2も停止 | 82 | 141 | 141 | 141 |
+| 2を復帰 | 82 | 142 | 142 | 142 |
+| 1も復帰 | 142 | 142 | 142 | 142 |
+| さらに200回タイマーを進めた後 | 142 | 142 | 142 | 142 |
+| 同じ終了時点まで全員が参加した対照群 | 1202 | 1202 | 1202 | 1202 |
+
+**履歴はそろったが、新たな確定は観測できなかった。** 決定的な同じ手順を2回実行し、出力はバイト単位で一致した。復帰後の観測を1200回に延ばしても高さ142だった。これは一つの停止順と模擬時計での結果で、恒久的な停止や原因を特定したものではない。今後は共通履歴の一致と、復帰後に新しい提案が確定することを別々に検査する。
+
+旧版で追加実行した離脱テスト5件のうち4件は同期処理で例外が発生した。新版はテスト側の宛先変換も変更され、5件すべてが通った。この差を合意処理だけの改善とは判断できない。
+
+[追試のコード、入力、測定ログ、SHA-256](/assets/inga-recovery-20261229.txt)
+
 ### 第4節の全列挙コード
 
 以下は Node.js で実行した全列挙コード。実サービスの性能、分散合意、署名実装は測定していない。
@@ -314,6 +335,27 @@ We separately submitted the entry digest for A from the first four-member trial 
 The signers shared a host. We closed and reopened TCP listeners. Each trial used a fresh ephemeral Anvil chain (31337) with signature verification by the recorder. Physical partitions across three hosts, independent key custody and live Awai L1 finality remain unverified. The next evidence needed is a per-host recovery trace and a live block identifier, finality evidence and independent node readback.
 
 [README.md](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/README.md) · [evidence-dkg3.json](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/evidence-dkg3.json) · [evidence-dkg4.json](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/evidence-dkg4.json) · [evidence-dkg4-2.json](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/evidence-dkg4-2.json) · [evidence-dkg4-3.json](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/evidence-dkg4-3.json) · [inga-observation.md](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/inga-observation.md)
+
+## 9. Did the next block commit after everyone caught up?
+
+We repeated the same A proposal after moving Inga from 57d5c926 to b2568c8a. The SHA-256 of block 1 changed from 5d53c1c7… to 57beb5f6… . The newer revision changed the block format and its canonical representation. Reproduction requires pinning the implementation as well as the proposal.
+
+Starting from four replicas at committed height 82, we compared continuous participation with successive departures and returns. An absent witness received neither messages nor timer ticks. Each cell shows committed height.
+
+| Condition | 1 | 2 | 3 | 4 |
+| --- | ---: | ---: | ---: | ---: |
+| Stop 1 | 82 | 141 | 141 | 141 |
+| Stop 2 as well | 82 | 141 | 141 | 141 |
+| Restore 2 | 82 | 142 | 142 | 142 |
+| Restore 1 | 142 | 142 | 142 | 142 |
+| After 200 additional ticks | 142 | 142 | 142 | 142 |
+| Control with all present until the same logical time | 1202 | 1202 | 1202 | 1202 |
+
+**The histories converged, but we observed no further commits.** Two deterministic replays gave byte-identical output. Extending the observation to 1,200 additional ticks still yielded height 142. This single schedule with a simulated clock establishes neither a permanent halt nor its cause. Recovery checks should separately require a common history and commitment of a fresh proposal after rejoining.
+
+Four of five additional departure tests threw during synchronization on the older revision. All five passed on the newer revision, which also changed how the harness maps recipients. This comparison cannot isolate the effect of changes to consensus.
+
+[Reproduction code, input, observations and SHA-256](/assets/inga-recovery-20261229.txt)
 
 ### Enumeration for section 4
 

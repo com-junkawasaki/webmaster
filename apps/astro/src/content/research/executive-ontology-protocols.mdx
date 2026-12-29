@@ -204,6 +204,25 @@ Inga の版を 57d5c926 から b2568c8a に進め、同じ A のダイジェス�
 
 [入力、追試コード、修正前後の全ログとハッシュ](/assets/inga-revote-20261229.txt)
 
+## 11. 分断中に受け付けた撤回は、再送なしで届くか（2026年12月29日追記）
+
+**今回の1試行では、接続を戻すと4ノードすべてが同じ撤回を返した。** 第10節の配送シミュレーションから一歩進め、1台の隔離環境で Kotoba の kbb を4プロセス起動した。各プロセスが別々の鍵と保存領域を持ち、Inga v2 の確定に使う定足数は4者中3者とした。
+
+| 操作 | 4ノードの観測結果 |
+| --- | --- |
+| 公開を送信 | 高さ8の同じ公開を返した |
+| 2対2に分断し、片側の1ノードに撤回を1回送信 | 送信直前と5秒後は全員が確定高10、記録1件 |
+| 通信を復旧 | クライアントから再送せず、高さ14の同じ撤回を返した |
+| 受付ノードを強制終了し、同じ保存領域で再起動 | 撤回のハッシュは変わらず、全員の確定高が進んだ |
+
+TCP 中継でグループ間の8接続を切り、再接続を22回拒否した。各側の2者だけでは3票に届かない。ここで区別したいのは、受付ノードが要求を受け取ることと、他の参加者も撤回を確定することだ。分断中に確認できたのは受付までだった。
+
+合意の対象は、以前の Yataverse 実験で FROST 署名した公開と撤回を指す CID だ。署名の対象チェーンは31337で、今回の試行後に両署名を再検証した。Inga の投票には各ノードの Ed25519 鍵を使った。2ブロックについて各4ノードから読み出した計8件の定足数証明（QC）を照合し、別のチェーン ID では検証に失敗することも確認した。
+
+QC 単体から確定までの連鎖全体は証明できない。今回の範囲に物理3台の断線、悪意ある投票者、DKG の再実行、Awai L1 実網への書き込みは含まれない。環境準備の失敗1回と管理接続のタイムアウト3回は起動前に止まったため、稼働率は推定しない。
+
+[実測ログ](https://github.com/cloud-itonami/app-itonami-inga-node/blob/2df4b970d987048a9f47d578491135a709452511/evidence/awai-4816/run-1.json) · [再現手順](https://github.com/cloud-itonami/app-itonami-inga-node/blob/2df4b970d987048a9f47d578491135a709452511/README.md) · [SHA-256](https://github.com/cloud-itonami/app-itonami-inga-node/blob/2df4b970d987048a9f47d578491135a709452511/evidence/awai-4816/SHA256SUMS)
+
 ### 第4節の全列挙コード
 
 以下は Node.js で実行した全列挙コード。実サービスの性能、分散合意、署名実装は測定していない。
@@ -398,6 +417,25 @@ After all four witnesses returned, we submitted the entry digest for the signed 
 **All witnesses committed the withdrawal in one of six conditions before the patch and in all six afterwards.** The change also affected recovery itself. Committed height at submission moved from 142 to 265, so the absolute heights cannot establish relative speed. These deterministic schedules share a single departure order and message delivery model. They cannot estimate live success rates. Inga recorded the digest. The recorder in section 8 verified the signatures.
 
 [Inputs, replay code, complete logs and hashes for both revisions](/assets/inga-revote-20261229.txt)
+
+## 11. Does a withdrawal survive a partition without client resubmission? Update, 29 December 2026
+
+**All four witnesses returned the same withdrawal after reconnection in one completed trial.** Moving beyond the delivery simulation in section 10, we ran four Kotoba kbb processes on one isolated host. Each had a separate key and data directory. Inga v2 required three votes out of four.
+
+| Operation | Observation across four witnesses |
+| --- | --- |
+| Submit publication | Same publication at height 8 |
+| Split 2–2 and submit a withdrawal once to one witness | Committed height 10 and one record just before submission and five seconds later |
+| Restore communication | Same withdrawal at height 14 without client resubmission |
+| Kill the receiving process and restart it with its disk | Same withdrawal hash, all committed heights advanced |
+
+TCP proxies closed eight cross-group connections and rejected 22 reconnections. Each side had only two votes available. The receiving witness accepted the request during the split. We observed commitment only after communication resumed.
+
+The witnesses ordered CIDs referencing a publication and withdrawal signed with FROST in an earlier Yataverse experiment. We rechecked both signatures after the trial. They target chain 31337. Inga votes used individual Ed25519 keys. We checked eight quorum certificate (QC) readbacks covering two blocks across four witnesses. Verification failed under a different chain ID.
+
+A single QC cannot establish the entire finality chain. The trial did not cover three physical hosts, malicious voting, fresh DKG or a live Awai L1 write. One staging failure and three management connection timeouts occurred before witness launch. We draw no availability estimate.
+
+[Recorded observations](https://github.com/cloud-itonami/app-itonami-inga-node/blob/2df4b970d987048a9f47d578491135a709452511/evidence/awai-4816/run-1.json) · [Reproduction steps](https://github.com/cloud-itonami/app-itonami-inga-node/blob/2df4b970d987048a9f47d578491135a709452511/README.md) · [SHA-256](https://github.com/cloud-itonami/app-itonami-inga-node/blob/2df4b970d987048a9f47d578491135a709452511/evidence/awai-4816/SHA256SUMS)
 
 ### Enumeration for section 4
 

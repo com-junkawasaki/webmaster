@@ -1,0 +1,455 @@
+{
+  "chain": "torihiki-engi-devnet-1",
+  "heads": [
+    [
+      {
+        "w": "w1",
+        "start": "2026-12-29T13:32:35.708Z",
+        "status": 200,
+        "end": "2026-12-29T13:32:38.507Z",
+        "committed": 86909,
+        "view": 3146558
+      },
+      {
+        "w": "w2",
+        "start": "2026-12-29T13:32:37.670Z",
+        "status": 200,
+        "end": "2026-12-29T13:32:43.732Z",
+        "committed": 86920,
+        "view": 3146147
+      },
+      {
+        "w": "w3",
+        "start": "2026-12-29T13:32:37.680Z",
+        "status": 500
+      },
+      {
+        "w": "w4",
+        "start": "2026-12-29T13:32:37.699Z",
+        "status": 200,
+        "end": "2026-12-29T13:32:38.557Z",
+        "committed": 86691,
+        "view": 3146148
+      }
+    ],
+    [
+      {
+        "w": "w1",
+        "start": "2026-12-29T13:33:35.721Z",
+        "status": 200,
+        "end": "2026-12-29T13:33:38.588Z",
+        "committed": 86909,
+        "view": 3146577
+      },
+      {
+        "w": "w2",
+        "start": "2026-12-29T13:33:35.732Z",
+        "status": 200,
+        "end": "2026-12-29T13:33:44.394Z",
+        "committed": 86920,
+        "view": 3146164
+      },
+      {
+        "w": "w3",
+        "start": "2026-12-29T13:33:35.747Z",
+        "status": 200,
+        "end": "2026-12-29T13:33:36.112Z",
+        "committed": 86920,
+        "view": 3146163
+      },
+      {
+        "w": "w4",
+        "start": "2026-12-29T13:33:35.782Z",
+        "status": 200,
+        "end": "2026-12-29T13:33:36.870Z",
+        "committed": 86691,
+        "view": 3146164
+      }
+    ],
+    [
+      {
+        "w": "w1",
+        "start": "2026-12-29T13:34:35.694Z",
+        "status": 200,
+        "end": "2026-12-29T13:34:38.320Z",
+        "committed": 86909,
+        "view": 3146590
+      },
+      {
+        "w": "w2",
+        "start": "2026-12-29T13:34:35.697Z",
+        "status": 200,
+        "end": "2026-12-29T13:34:37.213Z",
+        "committed": 86920,
+        "view": 3146181
+      },
+      {
+        "w": "w3",
+        "start": "2026-12-29T13:34:35.698Z",
+        "status": 200,
+        "end": "2026-12-29T13:34:35.998Z",
+        "committed": 86920,
+        "view": 3146180
+      },
+      {
+        "w": "w4",
+        "start": "2026-12-29T13:34:35.698Z",
+        "status": 200,
+        "end": "2026-12-29T13:34:36.290Z",
+        "committed": 86691,
+        "view": 3146182
+      }
+    ],
+    [
+      {
+        "w": "w1",
+        "start": "2026-12-29T13:35:35.693Z",
+        "status": 200,
+        "end": "2026-12-29T13:35:36.870Z",
+        "committed": 86909,
+        "view": 3146606
+      },
+      {
+        "w": "w2",
+        "start": "2026-12-29T13:35:35.699Z",
+        "status": 200,
+        "end": "2026-12-29T13:35:36.871Z",
+        "committed": 86920,
+        "view": 3146195
+      },
+      {
+        "w": "w3",
+        "start": "2026-12-29T13:35:35.699Z",
+        "status": 200,
+        "end": "2026-12-29T13:35:36.049Z",
+        "committed": 86920,
+        "view": 3146196
+      },
+      {
+        "w": "w4",
+        "start": "2026-12-29T13:35:35.700Z",
+        "status": 200,
+        "end": "2026-12-29T13:35:36.063Z",
+        "committed": 86691,
+        "view": 3146196
+      }
+    ],
+    [
+      {
+        "w": "w1",
+        "start": "2026-12-29T13:36:35.706Z",
+        "status": 200,
+        "end": "2026-12-29T13:36:37.517Z",
+        "committed": 86909,
+        "view": 3146621
+      },
+      {
+        "w": "w2",
+        "start": "2026-12-29T13:36:35.718Z",
+        "status": 200,
+        "end": "2026-12-29T13:36:42.353Z",
+        "committed": 86920,
+        "view": 3146214
+      },
+      {
+        "w": "w3",
+        "start": "2026-12-29T13:36:35.720Z",
+        "status": 200,
+        "end": "2026-12-29T13:36:35.987Z",
+        "committed": 86920,
+        "view": 3146215
+      },
+      {
+        "w": "w4",
+        "start": "2026-12-29T13:36:35.720Z",
+        "status": 200,
+        "end": "2026-12-29T13:36:36.294Z",
+        "committed": 86691,
+        "view": 3146214
+      }
+    ],
+    [
+      {
+        "w": "w1",
+        "start": "2026-12-29T13:37:35.706Z",
+        "status": 200,
+        "end": "2026-12-29T13:37:36.357Z",
+        "committed": 86909,
+        "view": 3146637
+      },
+      {
+        "w": "w2",
+        "start": "2026-12-29T13:37:35.711Z",
+        "status": 200,
+        "end": "2026-12-29T13:37:38.189Z",
+        "committed": 86920,
+        "view": 3146231
+      },
+      {
+        "w": "w3",
+        "start": "2026-12-29T13:37:35.711Z",
+        "status": 200,
+        "end": "2026-12-29T13:37:41.479Z",
+        "committed": 86920,
+        "view": 3146231
+      },
+      {
+        "w": "w4",
+        "start": "2026-12-29T13:37:35.712Z",
+        "status": 200,
+        "end": "2026-12-29T13:37:35.952Z",
+        "committed": 86691,
+        "view": 3146232
+      }
+    ],
+    [
+      {
+        "w": "w1",
+        "start": "2026-12-29T13:38:35.707Z",
+        "status": 200,
+        "end": "2026-12-29T13:38:36.304Z",
+        "committed": 86909,
+        "view": 3146648
+      },
+      {
+        "w": "w2",
+        "start": "2026-12-29T13:38:35.748Z",
+        "status": 200,
+        "end": "2026-12-29T13:38:36.144Z",
+        "committed": 86920,
+        "view": 3146249
+      },
+      {
+        "w": "w3",
+        "start": "2026-12-29T13:38:35.753Z",
+        "status": 200,
+        "end": "2026-12-29T13:38:41.986Z",
+        "committed": 86920,
+        "view": 3146250
+      },
+      {
+        "w": "w4",
+        "start": "2026-12-29T13:38:35.755Z",
+        "status": 200,
+        "end": "2026-12-29T13:38:36.799Z",
+        "committed": 86691,
+        "view": 3146250
+      }
+    ],
+    [
+      {
+        "w": "w1",
+        "start": "2026-12-29T13:39:35.734Z",
+        "status": 200,
+        "end": "2026-12-29T13:39:36.198Z",
+        "committed": 86909,
+        "view": 3146666
+      },
+      {
+        "w": "w2",
+        "start": "2026-12-29T13:39:35.780Z",
+        "status": 200,
+        "end": "2026-12-29T13:39:46.543Z",
+        "committed": 86920,
+        "view": 3146265
+      },
+      {
+        "w": "w3",
+        "start": "2026-12-29T13:39:35.781Z",
+        "status": 500
+      },
+      {
+        "w": "w4",
+        "start": "2026-12-29T13:39:35.782Z",
+        "status": 200,
+        "end": "2026-12-29T13:39:36.964Z",
+        "committed": 86691,
+        "view": 3146266
+      }
+    ],
+    [
+      {
+        "w": "w1",
+        "start": "2026-12-29T13:40:35.706Z",
+        "status": 200,
+        "end": "2026-12-29T13:40:35.993Z",
+        "committed": 86909,
+        "view": 3146679
+      },
+      {
+        "w": "w2",
+        "start": "2026-12-29T13:40:35.711Z",
+        "status": 500
+      },
+      {
+        "w": "w3",
+        "start": "2026-12-29T13:40:35.712Z",
+        "status": 500
+      },
+      {
+        "w": "w4",
+        "start": "2026-12-29T13:40:35.712Z",
+        "status": 200,
+        "end": "2026-12-29T13:40:36.372Z",
+        "committed": 86691,
+        "view": 3146282
+      }
+    ],
+    [
+      {
+        "w": "w1",
+        "start": "2026-12-29T13:41:35.696Z",
+        "status": 200,
+        "end": "2026-12-29T13:41:35.981Z",
+        "committed": 86909,
+        "view": 3146691
+      },
+      {
+        "w": "w2",
+        "start": "2026-12-29T13:41:35.702Z",
+        "status": 200,
+        "end": "2026-12-29T13:41:40.123Z",
+        "committed": 86920,
+        "view": 3146297
+      },
+      {
+        "w": "w3",
+        "start": "2026-12-29T13:41:35.703Z",
+        "status": 500
+      },
+      {
+        "w": "w4",
+        "start": "2026-12-29T13:41:35.704Z",
+        "status": 200,
+        "end": "2026-12-29T13:41:35.945Z",
+        "committed": 86691,
+        "view": 3146298
+      }
+    ],
+    [
+      {
+        "w": "w1",
+        "start": "2026-12-29T13:42:35.704Z",
+        "status": 200,
+        "end": "2026-12-29T13:42:36.578Z",
+        "committed": 86909,
+        "view": 3146709
+      },
+      {
+        "w": "w2",
+        "start": "2026-12-29T13:42:35.714Z",
+        "status": 200,
+        "end": "2026-12-29T13:42:39.960Z",
+        "committed": 86920,
+        "view": 3146311
+      },
+      {
+        "w": "w3",
+        "start": "2026-12-29T13:42:35.715Z",
+        "status": 200,
+        "end": "2026-12-29T13:42:38.123Z",
+        "committed": 86920,
+        "view": 3146310
+      },
+      {
+        "w": "w4",
+        "start": "2026-12-29T13:42:35.716Z",
+        "status": 200,
+        "end": "2026-12-29T13:42:36.033Z",
+        "committed": 86691,
+        "view": 3146312
+      }
+    ]
+  ],
+  "blocks": [
+    [
+      {
+        "start": "2026-12-29T13:34:13.828Z",
+        "w": "w1",
+        "h": 86691,
+        "status": 200,
+        "match": true,
+        "cid": "bafyreigcsgdo2qgwsuet33fdd3ljbmkfl2ytt3vtjpknv7yg7a4ls27kni"
+      },
+      {
+        "start": "2026-12-29T13:34:14.211Z",
+        "w": "w2",
+        "h": 86691,
+        "status": 200,
+        "match": true,
+        "cid": "bafyreigcsgdo2qgwsuet33fdd3ljbmkfl2ytt3vtjpknv7yg7a4ls27kni"
+      },
+      {
+        "start": "2026-12-29T13:34:14.220Z",
+        "w": "w3",
+        "h": 86691,
+        "status": 200,
+        "match": true,
+        "cid": "bafyreigcsgdo2qgwsuet33fdd3ljbmkfl2ytt3vtjpknv7yg7a4ls27kni"
+      },
+      {
+        "start": "2026-12-29T13:34:14.222Z",
+        "w": "w4",
+        "h": 86691,
+        "status": 200,
+        "match": true,
+        "cid": "bafyreigcsgdo2qgwsuet33fdd3ljbmkfl2ytt3vtjpknv7yg7a4ls27kni"
+      }
+    ],
+    [
+      {
+        "start": "2026-12-29T13:34:24.999Z",
+        "w": "w1",
+        "h": 86909,
+        "status": 200,
+        "match": true,
+        "cid": "bafyreiabcgaxycfbuhduur4udkkgmdc2hqzyxayo6vix4kx43v62wxdhzu"
+      },
+      {
+        "start": "2026-12-29T13:34:25.001Z",
+        "w": "w2",
+        "h": 86909,
+        "status": 200,
+        "match": true,
+        "cid": "bafyreiabcgaxycfbuhduur4udkkgmdc2hqzyxayo6vix4kx43v62wxdhzu"
+      },
+      {
+        "start": "2026-12-29T13:34:25.006Z",
+        "w": "w3",
+        "h": 86909,
+        "status": 200,
+        "match": true,
+        "cid": "bafyreiabcgaxycfbuhduur4udkkgmdc2hqzyxayo6vix4kx43v62wxdhzu"
+      }
+    ],
+    [
+      {
+        "start": "2026-12-29T13:34:27.689Z",
+        "w": "w2",
+        "h": 86920,
+        "status": 200,
+        "match": true,
+        "cid": "bafyreifyp57lbvoczc4lx62cwi23ieyokctq4ax3phrmsb7gizm4irdbbi"
+      },
+      {
+        "start": "2026-12-29T13:34:27.690Z",
+        "w": "w3",
+        "h": 86920,
+        "status": 200,
+        "match": true,
+        "cid": "bafyreifyp57lbvoczc4lx62cwi23ieyokctq4ax3phrmsb7gizm4irdbbi"
+      }
+    ]
+  ],
+  "detector": {
+    "revision": "e0be997104c514e3750ba1420d2b71ce3bbdfe21",
+    "script": "scripts/verify-chain-liveness.cljk",
+    "gapMs": 20000,
+    "forkWindow": 1,
+    "output": "FINDING\thigh\thalted:torihiki-validator-v3\tthe view advanced by 7 and no witness committed a block, over 20000 ms. committed={\"w1\" 86909, \"w2\" 86920, \"w3\" 86920, \"w4\" 86691} votes-for-tip={\"w1\" 1, \"w2\" 2, \"w3\" 2, \"w4\" 1} quorum=3 blocked-by={\"w1\" \"no certificate for the tip\", \"w2\" \"no certificate for the tip\", \"w3\" \"no certificate for the tip\", \"w4\" \"no certificate for the tip\"}\nSCANNED-DEPLOY\ttorihiki-validator-v3\t4\t4\nSCANNED\t4\tof 4 witnesses across 1 deployment(s)\n"
+  },
+  "source": {
+    "track-head.mts": "import {setTimeout as wait} from 'node:timers/promises'\nconst origin='https://torihiki-validator-v3.04-feasts-minded.workers.dev'\nasync function sample(w:string){\n const start=new Date().toISOString()\n try{\n  const r=await fetch(origin+'/head?w='+w,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)})\n  const status=r.status\n  if(!r.ok)return {w,start,status}\n  const x=await r.json()\n  if(x['chain-id']!=='torihiki-engi-devnet-1'||x.witness!==w||![x.committed,x.view].every(n=>Number.isSafeInteger(n)&&n>=0))return {w,start,status,invalid:true}\n  return {w,start,status,end:new Date().toISOString(),committed:x.committed,view:x.view}\n } catch(e){return {w,start,error:e.name}}\n}\nconst t=Date.now()\nfor(let i=0;i<=10;i++){\n await wait(Math.max(0,t+i*60000-Date.now()))\n console.log(JSON.stringify(await Promise.all(['w1','w2','w3','w4'].map(sample))))\n}\n",
+    "overlap.mts": "import {createHash} from 'node:crypto'\nconst origin='https://torihiki-validator-v3.04-feasts-minded.workers.dev'\nasync function check(w:string,h:number){\n const start=new Date().toISOString()\n try{\n const res=await fetch(origin+'/block?height='+h+'&w='+w,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)})\n if(!res.ok)return {start,w,h,status:res.status}\n const b=await res.json()\n const raw=Buffer.from(b['dag-cbor'],'base64')\n const cidBytes=Buffer.concat([Buffer.from('01711220','hex'),createHash(\"sha256\").update(raw).digest()])\n const bits=Array.from(cidBytes,x=>x.toString(2).padStart(8,'0')).join('')\n const cid='b'+bits.match(/.{1,5}/g)!.map(x=>'abcdefghijklmnopqrstuvwxyz234567'[parseInt(x.padEnd(5,'0'),2)]).join('')\n const match=b.height===h&&b.codec==='dag-cbor'&&b.cid===cid\n return {start,w,h,status:res.status,match,cid:match?cid:null}\n }catch(e){return {start,w,h,error:e.name}}\n}\nfor(const [h,ws] of [[86691,['w1','w2','w3','w4']],[86909,['w1','w2','w3']],[86920,['w2','w3']]] as const)console.log(JSON.stringify(await Promise.all(ws.map(w=>check(w,h)))))\n"
+  }
+}

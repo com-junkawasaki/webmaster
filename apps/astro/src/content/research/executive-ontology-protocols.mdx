@@ -136,6 +136,32 @@ Kotoba の ontologyRuntime を JVM 上で参照実行し、原稿を未確定、
 
 [実装と再現手順](https://github.com/network-awai/app-itonami-yataverse/tree/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum) · [試行1](https://github.com/network-awai/app-itonami-yataverse/blob/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum/evidence.json) · [試行2](https://github.com/network-awai/app-itonami-yataverse/blob/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum/evidence-2.json) · [試行3](https://github.com/network-awai/app-itonami-yataverse/blob/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum/evidence-3.json) · [オフライン検証](https://github.com/network-awai/app-itonami-yataverse/blob/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum/check.mts)
 
+## 8. 一人が二つの案に投票するとどうなるか（2026年12月29日追記）
+
+同じ版から記事 A と B を公開する提案が届く。どちらも編集者の権限で、Kotoba の判定を単独では通る。ここで一人だけが両方に投票したら、二つの公開を防げるだろうか。
+
+3人中2人の署名では、組「0・1」と「0・2」の共通者は0だけだ。0が二重投票すれば、定足数だけでは競合を排除できない。4人中3人なら、任意の二組に少なくとも2人が重なる。故障が1人までなら、共通者に必ず正直な人がいる。そこで正直な参加者は、一度受け入れた案を SQLite に保存し、同じスロットで別案に乗り換えないようにした。
+
+### 鍵を作る段階と、決める段階
+
+第7節の鍵配布役を外し、各プロセスで @noble/curves の分散鍵生成（DKG）を実行した。参加者間の秘密分は宛先ごとに RSA-OAEP で暗号化した。全員の公開鍵情報が一致してから、参加者数・閾値・初回配信のダイジェストを含む決定に FROST で署名した。[RFC 9591](https://www.rfc-editor.org/rfc/rfc9591.html) が扱うのは署名手順で、今回の DKG の正しさを保証するものではない。参加者と通信路の対応、全員への同一内容の配信は、共通の起動プロセスを信頼した。
+
+| 新しい鍵での試行 | 観測結果 |
+| --- | --- |
+| 2署名／3人、1回 | 署名前に中断し、別の2人が A を確定。復旧後に全員が撤回 R を反映 |
+| 3署名／4人、3回 | 3回とも壊れた署名片を検出して中止。競合する B の受入れを各回2度拒否 |
+| 4試行で公開と撤回を各1件 | 署名検証とローカル記録の読戻しが8件中8件で一致。重複呼出しの模擬も8件とも拒否 |
+
+**進行が止まった理由。** 0が A の後で B に投票すると、次の投票でも進行役は最大の投票番号が付いた B を引き継いだ。1と2は A を保持しているため、再び拒否した。0を切り離すと2人しか残らない。3を復帰させて初めて1・2・3が A に署名できた。0は復帰後に署名を検証して追いついた。これは手動で障害の順序を指定した試験である。票が固定されたまま割れれば停止し続ける。一般的なビザンチン合意の進行性や自動的なリーダー交代は未検証だ。
+
+### 記録はどこまで届いたか
+
+4人の初回試行で、A の記録ダイジェストを別途 Inga の提案に渡した。JVM 上の参照実行では、メモリ内の4レプリカが16通の送信メッセージを処理し、高さ1に提案を含む履歴が高さ2まで一致した。合意と確定の既存テストは24件、693個の検査を通過した。JVM で読み込めなかった別の2テスト群は集計から外した。
+
+署名者の分断は1台の中で TCP の待受を閉じて再現した。記録先は試行ごとに起動して終了する Anvil（31337）で、署名を検証するのは記録側のプログラムだ。物理3台での通信断、独立した鍵管理、Awai L1 実網での確定はいずれも未確認である。次の判定材料は各実機の分断前後のログと、実網のブロック識別子・確定証跡・別ノードからの読戻しだ。
+
+[README.md](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/README.md) · [evidence-dkg3.json](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/evidence-dkg3.json) · [evidence-dkg4.json](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/evidence-dkg4.json) · [evidence-dkg4-2.json](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/evidence-dkg4-2.json) · [evidence-dkg4-3.json](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/evidence-dkg4-3.json) · [inga-observation.md](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/inga-observation.md)
+
 ### 第4節の全列挙コード
 
 以下は Node.js で実行した全列挙コード。実サービスの性能、分散合意、署名実装は測定していない。
@@ -262,6 +288,32 @@ The target was **MonItoAnchor, the Awai L1 EVM compatibility test contract**. Ea
 **Scope.** The three voting and signing processes shared a host. We closed and reopened TCP listeners. A second host verified and recorded the results. We did not test three independent machines losing physical links, malicious participants, distributed key generation or automatic proposer election. The recorder wrote both results after consensus. Recovery from recorder failure between agreement and ledger inclusion remains open.
 
 [Implementation and reproduction](https://github.com/network-awai/app-itonami-yataverse/tree/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum) · [Run 1](https://github.com/network-awai/app-itonami-yataverse/blob/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum/evidence.json) · [Run 2](https://github.com/network-awai/app-itonami-yataverse/blob/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum/evidence-2.json) · [Run 3](https://github.com/network-awai/app-itonami-yataverse/blob/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum/evidence-3.json) · [Offline checks](https://github.com/network-awai/app-itonami-yataverse/blob/c8379fd9fd04f1c8c7e339d2f4a85086540d7ffc/examples/executive-ontology/quorum/check.mts)
+
+## 8. What if one voter accepts both proposals? Update, 29 December 2026
+
+Two editors propose publishing A and B from the same revision. Kotoba permits each in isolation. Can the group prevent both from becoming final if one participant votes twice?
+
+With two votes out of three, pairs (0, 1) and (0, 2) overlap only at 0. If 0 votes twice, quorum size alone cannot exclude a conflict. Any two groups of three out of four overlap in at least two members. With at most one faulty member, at least one common voter is honest. We made honest participants persist the first accepted value in SQLite and refuse to switch values within that slot.
+
+### Generating keys and deciding what to sign
+
+We replaced the dealer in section 7 with distributed key generation (DKG) in each process using @noble/curves. Each sender encrypted private contributions to the recipient with RSA-OAEP. After all public packages agreed, FROST signed decisions binding committee size, threshold and a digest of the first broadcasts. [RFC 9591](https://www.rfc-editor.org/rfc/rfc9591.html) specifies signing. It does not certify this DKG. We trusted a common launcher to bind channels to participants and broadcast a consistent roster and transcript.
+
+| Trials with fresh keys | Observation |
+| --- | --- |
+| 2 of 3, once | A different pair completed A after interruption before signing. All applied withdrawal R after recovery. |
+| 3 of 4, three times | All three runs aborted a round with a corrupted share and rejected conflicting B twice per run. |
+| One publication and one withdrawal per trial | All 8 signatures verified and all 8 local readbacks matched. All 8 simulated duplicate calls reverted. |
+
+**Why progress stalled.** After 0 accepted B following A, the coordinator carried B forward because it had the highest ballot number. Voters 1 and 2 remained locked on A and refused again. Disconnecting 0 left only two voters. Restoring 3 let 1, 2 and 3 sign A. Voter 0 caught up by verifying the signature. We scripted this recovery. Split locks can stall indefinitely. General Byzantine liveness and automatic leader replacement remain open.
+
+### Where did the record land?
+
+We separately submitted the entry digest for A from the first four-member trial to Inga. In a JVM reference run, four in-memory replicas processed 16 outbound messages and agreed through height 2, including the proposal at height 1. The existing consensus and finality suites passed 24 tests with 693 assertions. Two other suites failed to load on this JVM and are excluded.
+
+The signers shared a host. We closed and reopened TCP listeners. Each trial used a fresh ephemeral Anvil chain (31337) with signature verification by the recorder. Physical partitions across three hosts, independent key custody and live Awai L1 finality remain unverified. The next evidence needed is a per-host recovery trace and a live block identifier, finality evidence and independent node readback.
+
+[README.md](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/README.md) · [evidence-dkg3.json](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/evidence-dkg3.json) · [evidence-dkg4.json](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/evidence-dkg4.json) · [evidence-dkg4-2.json](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/evidence-dkg4-2.json) · [evidence-dkg4-3.json](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/evidence-dkg4-3.json) · [inga-observation.md](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/inga-observation.md)
 
 ### Enumeration for section 4
 

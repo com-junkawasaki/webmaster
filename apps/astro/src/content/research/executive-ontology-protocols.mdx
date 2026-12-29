@@ -183,6 +183,27 @@ Inga の版を 57d5c926 から b2568c8a に進め、同じ A のダイジェス�
 
 [追試のコード、入力、測定ログ、SHA-256](/assets/inga-recovery-20261229.txt)
 
+## 10. 復帰した参加者から撤回を確定できるか（2026年12月29日追記）
+
+第9節の停止にはタイマーの間隔が関係していた。Inga は、まだ定足数の票が集まっていない先頭ブロックに再投票できる。しかし、タイマーを処理するたびに期限が過ぎていると、次の投票ラウンドに移る処理から戻ってしまい、再投票に届かなかった。
+
+[修正した実装](https://github.com/kotoba-lang/kotoba/pull/1488)では、期限切れのときにも再投票を試みる。通常時と同じく、高さと投票ラウンドの組ごとに再試行を1回に制限し、投票済みのラウンドとロックを検査する。タイムアウトのたびにブロック全体を送り直す処理は加えていない。
+
+今回は全員が復帰した後、第8節で署名した撤回 R の記録ダイジェストを参加者1だけに1回渡した。各版で復帰直後の同じ状態から分岐し、模擬時計の60秒間に4人全員が同じ高さで撤回を確定したかを調べた。
+
+| タイマー間隔（ミリ秒） | 修正前の撤回確定高 | 修正後の撤回確定高 |
+| --- | --- | --- |
+| 500 | 未確定 | 271 |
+| 1,000 | 146 | 271 |
+| 1,500 | 未確定 | 271 |
+| 3,000 | 未確定 | 271 |
+| 3,001 | 未確定 | 271 |
+| 6,000 | 未確定 | 271 |
+
+**復帰後の撤回が全員の履歴に入ったのは、修正前が6条件中1条件、修正後が6条件中6条件だった。** 修正は復帰途中にも作用し、撤回を渡す時点の確定高が142から265へ変わった。このため確定高の大小から処理速度は比較できない。試験は同じ停止順と決定的なメッセージ配送を使う。条件数から実網の成功確率は推定できない。Inga が記録したのはダイジェストで、署名検証は第8節の記録側が担う。
+
+[入力、追試コード、修正前後の全ログとハッシュ](/assets/inga-revote-20261229.txt)
+
 ### 第4節の全列挙コード
 
 以下は Node.js で実行した全列挙コード。実サービスの性能、分散合意、署名実装は測定していない。
@@ -356,6 +377,27 @@ Starting from four replicas at committed height 82, we compared continuous parti
 Four of five additional departure tests threw during synchronization on the older revision. All five passed on the newer revision, which also changed how the harness maps recipients. This comparison cannot isolate the effect of changes to consensus.
 
 [Reproduction code, input, observations and SHA-256](/assets/inga-recovery-20261229.txt)
+
+## 10. Can a returning witness commit a withdrawal? Update, 29 December 2026
+
+The stall in section 9 depended on timer cadence. Inga can retry a vote for a tip that lacks a quorum certificate. When every tick arrived after its deadline, the timeout branch moved on to another view and returned before the retry.
+
+[The patch](https://github.com/kotoba-lang/kotoba/pull/1488) also attempts a vote on timeout. Both paths share a one-retry limit per height and view, with the same checks on prior votes and locks. A timeout does not trigger a new broadcast of the entire block.
+
+After all four witnesses returned, we submitted the entry digest for the signed withdrawal R from section 8 once, to witness 1 alone. Within each revision, we branched from the same restored state. We then checked whether all four committed the withdrawal at the same height within 60 seconds of simulated time.
+
+| Tick interval (ms) | Withdrawal height before | Withdrawal height after |
+| --- | --- | --- |
+| 500 | Uncommitted | 271 |
+| 1,000 | 146 | 271 |
+| 1,500 | Uncommitted | 271 |
+| 3,000 | Uncommitted | 271 |
+| 3,001 | Uncommitted | 271 |
+| 6,000 | Uncommitted | 271 |
+
+**All witnesses committed the withdrawal in one of six conditions before the patch and in all six afterwards.** The change also affected recovery itself. Committed height at submission moved from 142 to 265, so the absolute heights cannot establish relative speed. These deterministic schedules share a single departure order and message delivery model. They cannot estimate live success rates. Inga recorded the digest. The recorder in section 8 verified the signatures.
+
+[Inputs, replay code, complete logs and hashes for both revisions](/assets/inga-revote-20261229.txt)
 
 ### Enumeration for section 4
 

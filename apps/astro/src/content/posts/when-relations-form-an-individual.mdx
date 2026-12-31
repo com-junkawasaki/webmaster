@@ -1,0 +1,181 @@
+---
+title:
+  ja: "関係はいつ、一つの個体になるのか"
+  en: "When Do Relations Form an Individual?"
+date: "2026-12-31"
+author:
+  name: "Jun Kawasaki / 河崎純真"
+  picture: "/assets/posts/authors/jk.jpg"
+excerpt:
+  ja: "一本の矢印を消す。次に見ると、もう戻っている。自分で直したのか、誰かが直したのか。IncとLeanで、個体が生まれる条件と、自己修復を見分ける方法を考える。"
+  en: "Erase an arrow. By the next observation it is back. Did the system repair itself? A small experiment in Inc and Lean asks how an individual forms and what would count as evidence of self-repair."
+coverImage: "/assets/posts/preview/cover.jpg"
+ogImage:
+  url: "/assets/posts/preview/cover.jpg"
+---
+
+import Ja from '../../components/i18n/Ja.astro';
+import En from '../../components/i18n/En.astro';
+
+<Ja>
+
+関係が個体に先立つなら、それはいったい、何と何の関係なのか。
+
+この問いに「すべては関係だ」と答えても、まだ何も描けない。紙に矢印を一本引けば、そこにはもう両端がある。では、両端を最初から二人の人間や二つの物体と考える必要はあるだろうか。
+
+私が[関係的情報過程存在論（RIPO）](/en/posts/foundations-of-relational-informational-process-ontology)で考えたいのは、何かを「一つ」と数えられるようになるまでの過程だ。そこで、個体に名前をつける前に何ができるかを、[Inc](/en/posts/foundations-of-relational-mathematics)で試した。
+
+## 矢印の端から始める
+
+「送った」「受け取った」という記録があるとする。ある記録の受け取り口と次の記録の送り口を同じ場所として扱えるとき、そこをつなぐ。どの端をつなぐかは、記録をどう読むかに依存する。つないだ端をまとめて、初めてここを一つの**位置**と呼ぶ。
+
+たとえば、位置に仮の記号を振って、三つの記録を `a → b`、`b → c`、`b → d` と書く。ここに `c → a` が加わると、a、b、c のどこから出発しても、ほかの二つを訪ねて戻ってこられる。d にも行けるが、d からは帰れない。
+
+この例では、互いに行き来できる位置を、これ以上広げられないところまで集める。異なる位置を二つ以上含むそのまとまりを**個体候補**と呼ぶ。グラフ理論でいう非自明な強連結成分だ。すると、`b → d` が内から外へ出る境界の一本だとわかる。
+
+入力したのは記録と端のつなぎ方だ。「a、b、c は同じ個体に属する」という情報は入力していない。一方で、何をもって一つと数えるかは私が選んだ。ここが、数学で確かめたことと、存在についての私の考えの接点になる。
+
+</Ja>
+<En>
+
+If relations come before individuals, what are they relations *between*?
+
+“Everything is relational” leaves me staring at a blank page. The instant I draw an arrow, it has two ends. But must I take those ends to be two people, or two objects, already there?
+
+In [Relational Informational Process Ontology (RIPO)](/en/posts/foundations-of-relational-informational-process-ontology), I want to understand how something comes to count as one. So I tried a small experiment in [Inc](/en/posts/foundations-of-relational-mathematics). How far can I get before I have to name an individual?
+
+## Start at the ends of the arrows
+
+Suppose I have records of sending and receiving. When I can treat the receiving end of one record and the sending end of the next as the same place, I join them. Which ends qualify depends on how I read the records. I call the ends identified by these joins a **position**.
+
+Give the positions temporary labels. Three records read `a → b`, `b → c`, and `b → d`. Add `c → a`. Now I can start at any of a, b, or c, visit the other two, and come home. I can visit d, too. I just cannot get back.
+
+For this experiment I take a group of mutually reachable positions and extend it as far as mutual reach allows. If it contains at least two distinct positions, I call it a **candidate individual**. In graph theory this is a nontrivial strongly connected component. Now I can identify `b → d` as a link crossing its boundary from inside to outside.
+
+I supplied the records and a way to join their ends. I never supplied the fact that a, b, and c belong to one individual. I did choose a criterion for counting something as one. That choice is where the mathematics meets my view of existence.
+
+</En>
+
+<Ja>
+
+## 最初の一本はどこから来たのか
+
+さっき私は何げなく「加わると」と書いた。誰が加えたのか。
+
+Inc の `resonance x c y` は、x と c の相互作用で y が生じうることを表す。ここでは中央の c を固定し、実際に起きたものだけを `x → y` と記録する。許されている応答が、いつ起きるかは別の問いだ。
+
+まず、今ある矢印を残し、その逆向きが許されていれば次の回に応答を返す、と決めた。一回分の資源で、すべての矢印に同時に応答できる。最初に循環がないなら、異なる位置を結ぶ一本に逆向きの応答が許され、資源が一回分以上あるとき、そしてそのときに限り、最初の更新で個体候補が生まれる。
+
+では、最初の記録が空ならどうか。返事をする相手がいない。どんな発火にも先行する出来事が必要なら、規則が時刻ごとに変わっても空のままだ。
+
+そこで、もう一つの規則を試した。Inc には単位元 e があり、`resonance e c c` が成り立つ。資源が残っている回には、この許された作用を実際に起こす。応答は前の回までにあった矢印だけに返す。e と c が異なり、帰りの `resonance c c e` が許されている場合を見てみよう。
+
+| 更新回数 | 観測できる関係 | 個体候補 |
+| --- | --- | --- |
+| 0 | 記録なし | なし |
+| 1 | e → c | なし |
+| 2 | e → c と c → e | 一つ |
+
+二回分の資源が必要になる。帰りの応答を許さなければ、何回待っても候補は生まれない。[Leanで検証した条件](https://github.com/com-junkawasaki/inc/blob/c2a9740ce2cd7e8aeef75abc0aa6d9f7fd4afb5c/incidence-theory/IncidenceTheory/Becoming/Ignition.lean)は、この表の成立条件を両方向から示している。
+
+空だったのは記録だ。単位元も、資源も、発火の規則もある。とりわけ「許されているから実行する」という一歩は、私がモデルに加えた。
+
+</Ja>
+<En>
+
+## Where did the first arrow come from?
+
+I slipped a verb into the example above. *Add* an arrow. Who added it?
+
+In Inc, `resonance x c y` says that y is a possible outcome of an interaction between x and c. I hold the middle label c fixed and record `x → y` when the interaction occurs. When does an allowed response actually happen?
+
+My first rule keeps every arrow and adds each permitted reverse arrow in the next round. One credit pays for a whole round of simultaneous replies. Starting without cycles, a candidate forms at the first update exactly when at least one credit is available and some arrow between distinct positions admits a reply.
+
+What if the record starts empty? There is nothing to answer. If every event requires an earlier event, even a rule that changes at every tick leaves the record empty.
+
+So I tried a second rule. Inc has a unit e, and `resonance e c c` holds. On each funded round I let that allowed interaction occur. Replies still respond only to arrows already present before the round. Take distinct e and c and allow the return mode `resonance c c e`.
+
+| Rounds completed | Observed links | Candidates |
+| --- | --- | --- |
+| 0 | No records | None |
+| 1 | e → c | None |
+| 2 | e → c and c → e | One |
+
+It takes two credits. Without permission for the return mode, no amount of waiting produces a candidate. The [Lean proof](https://github.com/com-junkawasaki/inc/blob/c2a9740ce2cd7e8aeef75abc0aa6d9f7fd4afb5c/incidence-theory/IncidenceTheory/Becoming/Ignition.lean) establishes the conditions in both directions.
+
+What started empty was the record. The unit, resources, and a rule for firing were there all along. In particular, I supplied the step from permission to action.
+
+</En>
+
+<Ja>
+
+## 毎回戻ってくる矢印は、誰が直したのか
+
+別の実験をしよう。a と b のあいだに往復の矢印がある。毎回、帰りの `b → a` を消す。更新後に見ると、必ず二本ともある。
+
+ここに二つの仕組みを用意した。一方は、残った `a → b` に応答して帰り道を作り直す。もう一方は、消えた矢印を外部から予定どおりに書き込んでもらう。更新後の記録を何回読んでも、両者は同じに見える。
+
+**外から書き込める経路を、一回だけ閉じたらどうなるだろう。** 内部で応答する側には一回分の資源があるとする。
+
+<details>
+<summary>次の観測結果を比べる</summary>
+
+内部で応答した側には往復の二本がある。外部から書き込んでもらう側には、行きの一本しかない。この例では個体候補も後者だけ消える。もっと大きな集団では別の帰り道が残ることがある。集団の数だけを記録していたら、介入の効果を見逃しうる。
+
+</details>
+
+[この二つの仕組みを比較した証明](https://github.com/com-junkawasaki/inc/blob/c2a9740ce2cd7e8aeef75abc0aa6d9f7fd4afb5c/incidence-theory/IncidenceTheory/Becoming/RepairExample.lean)で、私が面白いと思ったのは、同じ履歴をどれだけ長く集めても解けない問いが、観測の仕方を一度変えると解けることだ。ただし、想定していない第三の仕組みまで排除できるわけではない。
+
+## 修復を続ける費用
+
+最初に三回分の資源を持たせ、毎回一本を消す。補給がなければ三回までは戻せる。四回目には戻せない。両方向を消してしまうと、いくら資源があっても、応答だけでは戻せない。
+
+次に、残った行きの一本から毎回一回分の資源を得て、次の回に使えると仮定する。最初に一回分あれば、何回繰り返しても更新後には二本がそろう。この収支の規則は仮定だ。関係から物理的なエネルギーを取り出す方法は、ここからはわからない。
+
+もう一つ、気になることがある。矢印を消した直後、応答が返るまでのあいだ、私の定義では個体候補がいったん消えている。**何度でも戻れることと、一度も途切れずにいることは違う。** その短い切れ目をまたいで「同じものが続いた」と言うとき、私は何を引き継ぎの証拠にしているのだろう。
+
+[計算可能なRIPOの実験](/ja/posts/toward-computable-ripo)では、成員がすべて交代した場合に、引き継ぎの記録を外から与えた。次に考えたいのは、修復や交代の過程そのものが、次の個体に何を残すかだ。どの関係を保つのか、その選び方まで過程の中で生まれるなら、目的の生成という問いにも近づける。
+
+## 証明をたどる
+
+[Incの最初の実装](https://github.com/com-junkawasaki/inc/pull/11)は、記録の端から位置を構成し、個体候補と継承を定義する。[続編の検証版](https://github.com/com-junkawasaki/inc/pull/12)には、発火、反復修復、介入、成員交代、時計に関する50件の定理・補題・反例を追加した。Lean 4.23.0で検証した。Inc本体の公理は変更していない。
+
+[定理と前提の一覧・再現手順](https://github.com/com-junkawasaki/inc/blob/c2a9740ce2cd7e8aeef75abc0aa6d9f7fd4afb5c/docs/relational-individuation.md)で、空の記録からの生成は `sparked_birth_iff`、維持できる回数は `finite_reserve_iff`、外部入力を止める実験は `flip_intervention` を参照してほしい。
+
+</Ja>
+<En>
+
+## Who put the arrow back?
+
+Try a different experiment. There are arrows in both directions between a and b. Before each update I erase the return arrow `b → a`. Every time I look after the update, both arrows are there.
+
+I have arranged two mechanisms. One rebuilds the return link in response to the surviving `a → b`. The other receives the missing arrow from outside on a prerecorded schedule. No matter how many times I look after an update, the records agree.
+
+**What happens if I close the external writing channel for just one round?** Give the internal responder one credit.
+
+<details>
+<summary>Compare the next observations</summary>
+
+The internal responder still has both arrows after the update. The system relying on the external writer has only the outgoing arrow. In this example only the second system loses its candidate. A larger group could retain another route home. Counting groups alone could miss the effect of the intervention.
+
+</details>
+
+What struck me about [the proof comparing these mechanisms](https://github.com/com-junkawasaki/inc/blob/c2a9740ce2cd7e8aeef75abc0aa6d9f7fd4afb5c/incidence-theory/IncidenceTheory/Becoming/RepairExample.lean) was that a question no length of passive observation could answer yielded to one change in the experiment. A third mechanism I never considered could still be at work.
+
+## The cost of doing it again
+
+Start with three credits and erase one arrow each round. Without replenishment the system can repair the damage three times. On the fourth round it fails. Erase both arrows and even unlimited credit cannot restore the pair by reply alone.
+
+Now suppose the surviving outward link earns one credit each round, available at the next round. With one credit to start, both arrows are present after every update, however long we run the experiment. I assumed that accounting rule. How to obtain physical energy from such a process remains a separate question.
+
+One detail troubles me. Just after I erase the arrow, before the reply arrives, my own definition says the candidate has vanished. **Being able to return indefinitely is different from being present without interruption.** When I say that the same thing continued across that short gap, what evidence of inheritance am I relying on?
+
+In the [computable RIPO experiments](/en/posts/toward-computable-ripo) I supplied handoff records when every member of a group changed. I want to ask what the process of repair or replacement itself leaves to its successor. If the process can also come to select which relations to maintain, we may get closer to asking how a purpose forms.
+
+## Following the proofs
+
+[The first Inc implementation](https://github.com/com-junkawasaki/inc/pull/11) constructs positions from record ends and defines candidates and inheritance. The [follow-up revision](https://github.com/com-junkawasaki/inc/pull/12) adds 50 theorems, lemmas, and counterexamples on firing, repeated repair, intervention, turnover, and clocks. Lean 4.23.0 checked these results. The core Inc axioms are unchanged.
+
+The [proof map and reproduction instructions](https://github.com/com-junkawasaki/inc/blob/c2a9740ce2cd7e8aeef75abc0aa6d9f7fd4afb5c/docs/relational-individuation.md) point to `sparked_birth_iff` for the empty start, `finite_reserve_iff` for the number of repairs, and `flip_intervention` for the cutoff experiment.
+
+</En>
